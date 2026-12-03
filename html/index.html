@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papá Noel - ¡Hola! Tengo un regalo para ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --christmas-red: #c81d25;
+      --christmas-red-dark: #8f1117;
+      --christmas-green: #1f7a3f;
+      --christmas-gold: #f4b942;
+      --ink: #2b1e1e;
+      --bubble-border: #d62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #b71c1c 0%, #5c090d 62%, #2f0306 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .snow-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(3px 3px at 10% 20%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+        radial-gradient(4px 4px at 30% 65%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 55% 15%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+        radial-gradient(4px 4px at 75% 45%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+        radial-gradient(3px 3px at 90% 80%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+      background-size: 320px 320px;
+      animation: snowfall 14s linear infinite;
+    }
+
+    @keyframes snowfall {
+      from { background-position: 0 0; }
+      to { background-position: 80px 320px; }
+    }
+
+    .showcase-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Escenario cinematográfico 4:3 exacto (2400x1792) */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2400 / 1792;
+      background: #ffffff;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.52),
+        0 0 0 6px rgba(244, 185, 66, 0.88);
+      user-select: none;
+    }
+
+    .santa-character {
+      position: absolute;
+      inset: 0;
+      transform-origin: 38% 98%;
+      will-change: transform;
+      transition: transform 55ms linear;
+    }
+
+    .santa-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    #santaClosed {
+      z-index: 1;
+    }
+
+    /* Capas independientes de boca y ojos con máscaras radiales suaves */
+    .mouth-layer {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 38ms ease-out;
+      -webkit-mask-image: radial-gradient(ellipse 14% 12% at 42% 55.5%, #000 62%, transparent 100%);
+      mask-image: radial-gradient(ellipse 14% 12% at 42% 55.5%, #000 62%, transparent 100%);
+    }
+
+    .eye-layer {
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 75ms ease-out;
+      -webkit-mask-image: radial-gradient(ellipse 15% 11% at 40% 37%, #000 65%, transparent 100%);
+      mask-image: radial-gradient(ellipse 15% 11% at 40% 37%, #000 65%, transparent 100%);
+    }
+
+    /* Pose final ofreciendo el regalo con crossfade cinematográfico */
+    .pose-layer {
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.985);
+      transition:
+        opacity 420ms ease-in-out,
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mouth-layer.active,
+    .eye-layer.active {
+      opacity: 1;
+    }
+
+    .pose-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Brillo dorado sobre el regalo */
+    .gift-sparkle {
+      position: absolute;
+      z-index: 5;
+      left: 19.5%;
+      top: 61%;
+      width: 13%;
+      height: 18%;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.75);
+      transition:
+        opacity 0.3s ease,
+        transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+        left 0.25s ease,
+        top 0.25s ease,
+        width 0.25s ease,
+        height 0.25s ease;
+      background: radial-gradient(circle, rgba(255, 223, 93, 0.82) 0%, rgba(255, 223, 93, 0) 72%);
+      filter: drop-shadow(0 0 16px rgba(255, 200, 0, 0.95));
+    }
+
+    .gift-sparkle.offering-pos {
+      left: 16%;
+      top: 56%;
+      width: 21%;
+      height: 28%;
+    }
+
+    .gift-sparkle.active {
+      opacity: 1;
+      transform: scale(1.25);
+      animation: pulseGift 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGift {
+      from { transform: scale(1.06) rotate(-4deg); }
+      to   { transform: scale(1.32) rotate(4deg); }
+    }
+
+    /* Partículas festivas alrededor del regalo en la escena final */
+    .finale-particles {
+      position: absolute;
+      z-index: 6;
+      left: 15%;
+      top: 55%;
+      width: 23%;
+      height: 30%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .gift-hitbox {
+      position: absolute;
+      z-index: 7;
+      left: 15%;
+      top: 55%;
+      width: 23%;
+      height: 30%;
+      cursor: pointer;
+      display: none;
+    }
+
+    .gift-hitbox.active {
+      display: block;
+    }
+
+    .spark-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+      pointer-events: none;
+      user-select: none;
+      animation: burstParticle var(--dur, 1.3s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstParticle {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot));
+      }
+    }
+
+    /* Globo de diálogo en la zona superior derecha */
+    .speech-bubble {
+      position: absolute;
+      z-index: 6;
+      left: 53.5%;
+      top: 8.5%;
+      right: 4.5%;
+      min-height: 28%;
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
+      border: 4px solid var(--bubble-border);
+      border-radius: 30px;
+      padding: clamp(14px, 2.7vw, 32px);
+      box-shadow:
+        0 14px 32px rgba(200, 29, 37, 0.14),
+        inset 0 -4px 0 rgba(244, 185, 66, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      bottom: 24px;
+      width: 0;
+      height: 0;
+      border-top: 16px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-right: 26px solid var(--bubble-border);
+      transform: rotate(-12deg);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -19px;
+      bottom: 26px;
+      width: 0;
+      height: 0;
+      border-top: 13px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-right: 22px solid #fffcf6;
+      transform: rotate(-12deg);
+    }
+
+    .speech-text {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: clamp(1.1rem, 2.65vw, 2.2rem);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    .word {
+      display: inline-block;
+      margin-right: 0.26em;
+      border-radius: 8px;
+      padding: 0 3px;
+      transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .word.speaking-now {
+      color: var(--christmas-red);
+      background: rgba(244, 185, 66, 0.32);
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .word.gift-word.speaking-now,
+    .word.gift-word.painted-done {
+      color: var(--christmas-green);
+    }
+
+    .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px) scale(0.75);
+      filter: blur(2px);
+      transition:
+        opacity 0.14s ease-out,
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.14s ease-out;
+    }
+
+    .char.painted {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Botón inicial de bienvenida para desbloquear audio del navegador */
+    .start-overlay {
+      position: absolute;
+      z-index: 9;
+      inset: 0;
+      background: rgba(43, 12, 14, 0.26);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-overlay-btn {
+      background: linear-gradient(135deg, #d62828, #9e141b);
+      color: #ffffff;
+      border: 3px solid rgba(244, 185, 66, 0.95);
+      border-radius: 999px;
+      padding: clamp(12px, 2vw, 18px) clamp(22px, 3.2vw, 34px);
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: clamp(1rem, 2.2vw, 1.45rem);
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      animation: gentleFloat 2.2s ease-in-out infinite;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .start-overlay-btn:hover {
+      filter: brightness(1.08);
+      transform: scale(1.04);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-5px); }
+    }
+
+    /* Barra inferior limpia estilo cuento */
+    .story-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-bar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d62828, #9e141b);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(214, 40, 40, 0.32);
+    }
+
+    .btn-subtle {
+      background: #f3ebeb;
+      color: #4a3434;
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fdf2f2;
+      border: 1.5px solid #f2c6c6;
+      color: #8f1117;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .phase-pill.finale {
+      background: #eaf7ee;
+      border-color: #9dd9b2;
+      color: var(--christmas-green);
+    }
+
+    /* Panel plegable discreto para personalizar frase y voz */
+    .customize-drawer {
+      display: none;
+      padding-top: 10px;
+      border-top: 1px dashed #e6dada;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .customize-drawer.open {
+      display: flex;
+    }
+
+    .phrase-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 700;
+      border: 2px solid #e3d5d5;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .phrase-input:focus {
+      border-color: var(--christmas-red);
+    }
+
+    .voice-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid #e3d5d5;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #fff;
+      max-width: 260px;
+    }
+
+    @media (max-width: 680px) {
+      .speech-bubble {
+        left: 49%;
+        top: 5%;
+        right: 3%;
+        min-height: 24%;
+        border-width: 3px;
+        border-radius: 20px;
+      }
+      .story-bar-main {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-bg"></div>
+
+  <main class="showcase-wrapper">
+    <!-- ESCENARIO PRINCIPAL -->
+    <section class="stage" id="stage">
+      <div class="santa-character" id="santaCharacter">
+        <!-- 1. Base: boca cerrada + ojos cerrados sonriendo -->
+        <img
+          src="./img/papanuel_dedo_boca_cerrada.jpg"
+          alt="Papá Noel"
+          class="santa-frame"
+          id="santaClosed"
+        />
+
+        <!-- 2. Capas de boca (enmascaradas solo en la boca) -->
+        <img
+          src="./img/papanuel_dedo_boca_media.jpg"
+          alt="Papá Noel hablando"
+          class="santa-frame mouth-layer"
+          id="santaMid"
+        />
+        <img
+          src="./img/papanuel_dedo_boca_abierta.jpg"
+          alt="Papá Noel hablando alegremente"
+          class="santa-frame mouth-layer"
+          id="santaOpen"
+        />
+
+        <!-- 3. Capas de ojos (enmascaradas solo en ojos/cejas) -->
+        <img
+          src="./img/papanuel_ojos_abiertos.jpg"
+          alt="Papá Noel ojos abiertos"
+          class="santa-frame eye-layer active"
+          id="santaEyesOpen"
+        />
+        <img
+          src="./img/papanuel_guino.jpg"
+          alt="Papá Noel guiñando"
+          class="santa-frame eye-layer"
+          id="santaWink"
+        />
+
+        <!-- 4. Pose final entregando el regalo -->
+        <img
+          src="./img/papanuel_entregando_regalo.jpg"
+          alt="Papá Noel entregando un regalo"
+          class="santa-frame pose-layer"
+          id="santaOffering"
+        />
+
+        <!-- Brillo y partículas sobre el regalo -->
+        <div class="gift-sparkle" id="giftSparkle"></div>
+        <div class="finale-particles" id="finaleParticles"></div>
+        <div class="gift-hitbox" id="giftHitbox" title="Haz clic en tu regalo para lanzar más destellos"></div>
+      </div>
+
+      <!-- Globo de texto -->
+      <div class="speech-bubble" id="speechBubble">
+        <div class="speech-text" id="speechText"></div>
+      </div>
+
+      <!-- Pantalla inicial amigable para activar audio con un clic -->
+      <div class="start-overlay" id="startOverlay">
+        <button class="start-overlay-btn" id="startOverlayBtn" type="button">
+          🎅 Haz clic para ver y escuchar el mensaje de Papá Noel
+        </button>
+      </div>
+    </section>
+
+    <!-- BARRA DE HISTORIA Y PERSONALIZACIÓN -->
+    <section class="story-bar">
+      <div class="story-bar-main">
+        <div class="bar-left">
+          <button class="btn btn-primary" id="replayBtn" type="button">
+            🔄 Ver animación completa
+          </button>
+          <span class="phase-pill" id="storyPhaseBadge">✨ Esperando para comenzar...</span>
+        </div>
+
+        <button class="btn btn-subtle" id="toggleCustomizeBtn" type="button">
+          ⚙️ Personalizar voz / frase
+        </button>
+      </div>
+
+      <div class="customize-drawer" id="customizeDrawer">
+        <input
+          type="text"
+          id="phraseInput"
+          class="phrase-input"
+          value="¡Hola! Tengo un regalo para ti 🎁"
+          placeholder="Escribe la frase navideña..."
+        />
+        <select id="voiceSelect" class="voice-select" title="Voz en español"></select>
+        <button class="btn btn-primary" id="applyPhraseBtn" type="button">
+          ▶ Reproducir
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Referencias DOM
+    const santaCharacter = document.getElementById('santaCharacter');
+    const santaMid = document.getElementById('santaMid');
+    const santaOpen = document.getElementById('santaOpen');
+    const santaEyesOpen = document.getElementById('santaEyesOpen');
+    const santaWink = document.getElementById('santaWink');
+    const santaOffering = document.getElementById('santaOffering');
+
+    const giftSparkle = document.getElementById('giftSparkle');
+    const finaleParticles = document.getElementById('finaleParticles');
+    const giftHitbox = document.getElementById('giftHitbox');
+    const speechBubble = document.getElementById('speechBubble');
+    const speechText = document.getElementById('speechText');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const startOverlayBtn = document.getElementById('startOverlayBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const storyPhaseBadge = document.getElementById('storyPhaseBadge');
+    const toggleCustomizeBtn = document.getElementById('toggleCustomizeBtn');
+    const customizeDrawer = document.getElementById('customizeDrawer');
+    const phraseInput = document.getElementById('phraseInput');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const applyPhraseBtn = document.getElementById('applyPhraseBtn');
+
+    // Precarga de los 6 cuadros para transiciones instantáneas
+    const FRAME_SOURCES = [
+      './img/papanuel_dedo_boca_cerrada.jpg',
+      './img/papanuel_dedo_boca_media.jpg',
+      './img/papanuel_dedo_boca_abierta.jpg',
+      './img/papanuel_ojos_abiertos.jpg',
+      './img/papanuel_guino.jpg',
+      './img/papanuel_entregando_regalo.jpg'
+    ];
+    FRAME_SOURCES.forEach((src) => {
+      const pre = new Image();
+      pre.src = src;
+    });
+
+    // Motor de audio silencioso para Lip-Sync RMS (sin sonido extra por altavoces)
+    let audioCtx = null;
+    let silentAnalyser = null;
+    let timeDomainData = null;
+    let rafId = null;
+
+    let smoothedAmplitude = 0;
+    let isMouthCurrentlyOpen = false;
+    let isStoryPlaying = false;
+    let isWinkingNow = false;
+    let isBlinkingNow = false;
+    let blinkTimeoutId = null;
+
+    let storyTimers = [];
+    let finaleTimers = [];
+    let activeOscillators = [];
+    let spanishVoices = [];
+
+    function setEyeExpression(mode) {
+      santaEyesOpen.classList.toggle('active', mode === 'open');
+      santaWink.classList.toggle('active', mode === 'wink');
+    }
+
+    function setMouthState(level) {
+      santaMid.classList.toggle('active', level === 'mid');
+      santaOpen.classList.toggle('active', level === 'open');
+    }
+
+    function setOfferingPose(active) {
+      santaOffering.classList.toggle('active', active);
+      giftSparkle.classList.toggle('offering-pos', active);
+      giftHitbox.classList.toggle('active', active);
+    }
+
+    function setPhaseBadge(text, isFinale = false) {
+      storyPhaseBadge.textContent = text;
+      storyPhaseBadge.classList.toggle('finale', isFinale);
+    }
+
+    // Parpadeo natural en reposo y durante la narración
+    function scheduleNextBlink() {
+      if (blinkTimeoutId) clearTimeout(blinkTimeoutId);
+      const delay = 3200 + Math.random() * 2000;
+      blinkTimeoutId = setTimeout(() => {
+        if (!isWinkingNow && !santaOffering.classList.contains('active')) {
+          isBlinkingNow = true;
+          setEyeExpression('closed');
+          setTimeout(() => {
+            isBlinkingNow = false;
+            if (!isWinkingNow && !santaOffering.classList.contains('active')) {
+              setEyeExpression('open');
+            }
+          }, 150);
+        }
+        scheduleNextBlink();
+      }, delay);
+    }
+    scheduleNextBlink();
+
+    // Cargar voces en español priorizando voces naturales / masculinas
+    function populateSpanishVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      const esVoices = allVoices.filter(v => /^es([-_]|$)/i.test(v.lang));
+      spanishVoices = esVoices.length ? esVoices : allVoices;
+
+      spanishVoices.sort((a, b) => {
+        const score = (v) => {
+          let s = 0;
+          if (/^es/i.test(v.lang)) s += 10;
+          if (/alvaro|jorge|alonso|tomas|gonzalo|emilio|pablo|raul|dario|rodrigo/i.test(v.name)) s += 8;
+          if (/natural|online|google/i.test(v.name)) s += 4;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      const prevSelected = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+      spanishVoices.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${v.name.replace(/Microsoft |Online \(Natural\) - /g, '')} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (prevSelected && Number(prevSelected) < spanishVoices.length) {
+        voiceSelect.value = prevSelected;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = populateSpanishVoices;
+    }
+
+    function ensureSilentAudioEngine() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        silentAnalyser = audioCtx.createAnalyser();
+        silentAnalyser.fftSize = 1024;
+        silentAnalyser.smoothingTimeConstant = 0.5;
+        timeDomainData = new Float32Array(1024);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Lip-sync de 3 niveles leyendo RMS real del AnalyserNode silencioso
+    function applyAmplitudeLipSync(amplitudePercent) {
+      const openThreshold = 13;
+      const closeThreshold = 9;
+      const highThreshold = 27;
+
+      if (!isMouthCurrentlyOpen && amplitudePercent >= openThreshold) {
+        isMouthCurrentlyOpen = true;
+      } else if (isMouthCurrentlyOpen && amplitudePercent < closeThreshold) {
+        isMouthCurrentlyOpen = false;
+      }
+
+      if (!isMouthCurrentlyOpen) {
+        setMouthState('closed');
+      } else if (amplitudePercent >= highThreshold) {
+        setMouthState('open');
+      } else {
+        setMouthState('mid');
+      }
+
+      if (amplitudePercent > closeThreshold) {
+        const intensity = Math.min(1, amplitudePercent / 75);
+        const liftPx = -(intensity * 5.2).toFixed(2);
+        const scaleVal = (1 + intensity * 0.012).toFixed(4);
+        santaCharacter.style.transform = `translateY(${liftPx}px) scale(${scaleVal})`;
+      } else {
+        santaCharacter.style.transform = 'translateY(0px) scale(1)';
+      }
+    }
+
+    function startAmplitudeLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+
+      function tick() {
+        if (!silentAnalyser) return;
+        silentAnalyser.getFloatTimeDomainData(timeDomainData);
+        let sumSq = 0;
+        for (let i = 0; i < timeDomainData.length; i++) {
+          const s = timeDomainData[i];
+          sumSq += s * s;
+        }
+        const rms = Math.sqrt(sumSq / timeDomainData.length);
+        const rawPercent = Math.min(100, rms * 290 * 1.6);
+        const smoothing = rawPercent > smoothedAmplitude ? 0.56 : 0.27;
+        smoothedAmplitude = smoothedAmplitude + (rawPercent - smoothedAmplitude) * smoothing;
+
+        applyAmplitudeLipSync(smoothedAmplitude);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopAudioAndLipSync(cancelSpeech = true) {
+      storyTimers.forEach(id => clearTimeout(id));
+      storyTimers = [];
+
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+        try { osc.disconnect(); } catch (_) {}
+      });
+      activeOscillators = [];
+
+      if (cancelSpeech && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      isStoryPlaying = false;
+      smoothedAmplitude = 0;
+      isMouthCurrentlyOpen = false;
+      setMouthState('closed');
+      santaCharacter.style.transform = 'translateY(0px) scale(1)';
+    }
+
+    function resetAllStoryState() {
+      finaleTimers.forEach(id => clearTimeout(id));
+      finaleTimers = [];
+      stopAudioAndLipSync(true);
+
+      isWinkingNow = false;
+      setOfferingPose(false);
+      setEyeExpression('open');
+      giftSparkle.classList.remove('active');
+      finaleParticles.innerHTML = '';
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+    }
+
+    // Lanza destellos y estrellitas festivas alrededor de la caja de regalo
+    function spawnGiftCelebrationParticles(count = 14) {
+      const glyphs = ['✨', '⭐', '🎄', '❄️', '💛', '🎁'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'spark-particle';
+        el.textContent = glyphs[i % glyphs.length];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 45 + Math.random() * 75;
+        el.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        el.style.setProperty('--ty', `${(Math.sin(angle) * dist - 14).toFixed(1)}px`);
+        el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 90)}deg`);
+        el.style.setProperty('--dur', `${(1.0 + Math.random() * 0.55).toFixed(2)}s`);
+        el.style.animationDelay = `${(i * 25)}ms`;
+
+        finaleParticles.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }
+    }
+
+    // Construye las palabras y letras dentro del globo
+    function buildPhraseStructure(rawText) {
+      speechText.innerHTML = '';
+      const rawTokens = rawText.trim().split(/\s+/).filter(Boolean);
+
+      const words = [];
+      let cleanCursor = 0;
+      const cleanParts = [];
+
+      rawTokens.forEach((token, wordIndex) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+
+        const alphaOnly = token.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+        const isGiftWord = alphaOnly.includes('regalo') || alphaOnly.includes('sorpresa') || token.includes('🎁');
+        const isGreetingWord = alphaOnly.includes('hola') || alphaOnly === 'jo';
+        if (isGiftWord) wordSpan.classList.add('gift-word');
+
+        const charSpans = [];
+        Array.from(token).forEach((ch) => {
+          const charSpan = document.createElement('span');
+          charSpan.className = 'char';
+          charSpan.textContent = ch;
+          wordSpan.appendChild(charSpan);
+          charSpans.push({ char: ch, span: charSpan });
+        });
+
+        speechText.appendChild(wordSpan);
+
+        const spokenToken = token.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+        const startCharIdx = cleanCursor;
+        if (spokenToken) {
+          cleanParts.push(spokenToken);
+          cleanCursor += spokenToken.length + 1;
+        }
+
+        words.push({
+          wordIndex,
+          token,
+          spokenToken,
+          startCharIdx,
+          endCharIdx: cleanCursor,
+          wordSpan,
+          charSpans,
+          isGiftWord,
+          isGreetingWord,
+          triggered: false
+        });
+      });
+
+      return {
+        words,
+        cleanSpeechString: cleanParts.join(' ')
+      };
+    }
+
+    function injectWordEnvelopeToSilentAnalyser(spokenWord) {
+      if (!audioCtx || !silentAnalyser || !spokenWord) return;
+
+      const OPEN_VOWEL = /[aeoáéóAEOÁÉÓ]/;
+      const CLOSED_VOWEL = /[iuíúüIUÍÚÜ]/;
+      const VOICED_CONS = /[mnñlrMNÑLR]/;
+
+      let offsetSec = audioCtx.currentTime + 0.01;
+      const chars = Array.from(spokenWord);
+      const stepSec = 0.068;
+
+      chars.forEach((ch, idx) => {
+        let amp = 0;
+        let freq = 140;
+
+        if (OPEN_VOWEL.test(ch)) {
+          amp = 0.36;
+          freq = 135 + ((idx * 19) % 40);
+        } else if (CLOSED_VOWEL.test(ch)) {
+          amp = 0.21;
+          freq = 165 + ((idx * 13) % 30);
+        } else if (VOICED_CONS.test(ch)) {
+          amp = 0.09;
+          freq = 115;
+        }
+
+        if (amp > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, offsetSec);
+
+          gain.gain.setValueAtTime(0.001, offsetSec);
+          gain.gain.linearRampToValueAtTime(amp, offsetSec + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, offsetSec + stepSec * 0.92);
+
+          osc.connect(gain);
+          gain.connect(silentAnalyser);
+
+          osc.start(offsetSec);
+          osc.stop(offsetSec + stepSec);
+          activeOscillators.push(osc);
+        }
+
+        offsetSec += /[.,!?;:]/.test(ch) ? stepSec * 2.2 : stepSec;
+      });
+    }
+
+    function revealWordInStory(wordObj, allWords) {
+      if (wordObj.triggered) return;
+      wordObj.triggered = true;
+
+      for (let i = 0; i < wordObj.wordIndex; i++) {
+        const prev = allWords[i];
+        prev.triggered = true;
+        prev.wordSpan.classList.remove('speaking-now');
+        prev.wordSpan.classList.add('painted-done');
+        prev.charSpans.forEach(c => c.span.classList.add('painted'));
+      }
+
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+      wordObj.wordSpan.classList.add('speaking-now');
+
+      // Coreografía contextual por palabra
+      const isLastWord = wordObj.wordIndex === allWords.length - 1;
+      const alphaWord = wordObj.spokenToken.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+
+      if (wordObj.isGreetingWord || wordObj.wordIndex === 0) {
+        setPhaseBadge('1/3 · Saludando 👋');
+        if (wordObj.isGreetingWord && !isBlinkingNow && !isWinkingNow) {
+          setEyeExpression('closed');
+          const reopenId = setTimeout(() => {
+            if (!isWinkingNow && !santaOffering.classList.contains('active')) {
+              setEyeExpression('open');
+            }
+          }, 360);
+          storyTimers.push(reopenId);
+        }
+      }
+
+      if (wordObj.isGiftWord || alphaWord === 'tengo') {
+        setPhaseBadge('2/3 · Preparando tu sorpresa ✨');
+        giftSparkle.classList.add('active');
+      }
+
+      if (isLastWord || alphaWord === 'ti') {
+        isWinkingNow = true;
+        setEyeExpression('wink');
+      }
+
+      wordObj.charSpans.forEach((c, idx) => {
+        const tId = setTimeout(() => {
+          c.span.classList.add('painted');
+          if (idx === wordObj.charSpans.length - 1) {
+            wordObj.wordSpan.classList.add('painted-done');
+          }
+        }, idx * 50);
+        storyTimers.push(tId);
+      });
+
+      injectWordEnvelopeToSilentAnalyser(wordObj.spokenToken);
+    }
+
+    // Acto 3: Cierre con guiño y transición permanente a pose entregando el regalo
+    function triggerGiftDeliveryFinale(words) {
+      words.forEach(w => {
+        w.wordSpan.classList.remove('speaking-now');
+        w.wordSpan.classList.add('painted-done');
+        w.charSpans.forEach(c => c.span.classList.add('painted'));
+      });
+
+      stopAudioAndLipSync(false);
+
+      // Mantener el guiño encantador por 750ms antes de extender el regalo
+      isWinkingNow = true;
+      setEyeExpression('wink');
+
+      const deliverId = setTimeout(() => {
+        isWinkingNow = false;
+        setEyeExpression('open');
+        setOfferingPose(true);
+        giftSparkle.classList.add('active');
+        setPhaseBadge('3/3 · ¡Regalo para ti! 🎁', true);
+        spawnGiftCelebrationParticles(16);
+
+        // Segundo destello suave celebratorio sin revertir la pose final
+        const extraSparkleId = setTimeout(() => {
+          if (santaOffering.classList.contains('active')) {
+            spawnGiftCelebrationParticles(10);
+          }
+        }, 700);
+        finaleTimers.push(extraSparkleId);
+      }, 750);
+
+      finaleTimers.push(deliverId);
+    }
+
+    // Ejecuta toda la historia de principio a fin
+    function playFullStory() {
+      const rawText = phraseInput.value.trim() || '¡Hola! Tengo un regalo para ti 🎁';
+      const wasSpeaking = 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+
+      startOverlay.classList.add('hidden');
+      resetAllStoryState();
+      ensureSilentAudioEngine();
+
+      setTimeout(() => {
+        startStorySequence(rawText);
+      }, wasSpeaking ? 50 : 0);
+    }
+
+    function startStorySequence(rawText) {
+      const { words, cleanSpeechString } = buildPhraseStructure(rawText);
+      speechBubble.classList.add('visible');
+      setPhaseBadge('1/3 · Saludando 👋');
+
+      isStoryPlaying = true;
+      startAmplitudeLoop();
+
+      let boundaryEventFired = false;
+      let fallbackWordTimers = [];
+
+      function scheduleFallbackWordSync() {
+        let cursorMs = 70;
+        words.forEach((w) => {
+          const tId = setTimeout(() => {
+            if (!boundaryEventFired && isStoryPlaying) {
+              revealWordInStory(w, words);
+            }
+          }, cursorMs);
+          fallbackWordTimers.push(tId);
+          storyTimers.push(tId);
+
+          const charLen = Math.max(2, w.spokenToken.length);
+          const punctExtra = /[.!?]/.test(w.token) ? 250 : /[,;:]/.test(w.token) ? 150 : 55;
+          cursorMs += charLen * 68 + punctExtra;
+        });
+        return cursorMs;
+      }
+
+      if ('speechSynthesis' in window && cleanSpeechString) {
+        if (!spanishVoices.length) populateSpanishVoices();
+
+        const utterance = new SpeechSynthesisUtterance(cleanSpeechString);
+        const chosenVoice = spanishVoices[Number(voiceSelect.value)] || spanishVoices[0];
+
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+          utterance.lang = chosenVoice.lang;
+          const isMale = /alvaro|jorge|alonso|tomas|gonzalo|emilio|pablo|raul|dario|rodrigo/i.test(chosenVoice.name);
+          utterance.pitch = isMale ? 0.92 : 0.88;
+        } else {
+          utterance.lang = 'es-ES';
+          utterance.pitch = 0.9;
+        }
+        utterance.rate = 0.95;
+        utterance.volume = 1.0;
+
+        utterance.onstart = () => {
+          scheduleFallbackWordSync();
+        };
+
+        utterance.onboundary = (event) => {
+          if (event.name === 'word' || typeof event.charIndex === 'number') {
+            boundaryEventFired = true;
+            fallbackWordTimers.forEach(id => clearTimeout(id));
+            fallbackWordTimers = [];
+
+            const idx = event.charIndex;
+            const targetWord =
+              words.find(w => idx >= w.startCharIdx && idx < w.endCharIdx) ||
+              words.find(w => !w.triggered);
+
+            if (targetWord) {
+              revealWordInStory(targetWord, words);
+            }
+          }
+        };
+
+        utterance.onend = () => {
+          const endId = setTimeout(() => {
+            triggerGiftDeliveryFinale(words);
+          }, 180);
+          storyTimers.push(endId);
+        };
+
+        utterance.onerror = () => {
+          const totalFallbackMs = scheduleFallbackWordSync();
+          const endId = setTimeout(() => {
+            triggerGiftDeliveryFinale(words);
+          }, totalFallbackMs + 220);
+          storyTimers.push(endId);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } else {
+        const totalFallbackMs = scheduleFallbackWordSync();
+        const endId = setTimeout(() => {
+          triggerGiftDeliveryFinale(words);
+        }, totalFallbackMs + 220);
+        storyTimers.push(endId);
+      }
+    }
+
+    // Eventos UI
+    startOverlayBtn.addEventListener('click', playFullStory);
+    replayBtn.addEventListener('click', playFullStory);
+    applyPhraseBtn.addEventListener('click', playFullStory);
+
+    phraseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') playFullStory();
+    });
+
+    toggleCustomizeBtn.addEventListener('click', () => {
+      customizeDrawer.classList.toggle('open');
+    });
+
+    giftHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      spawnGiftCelebrationParticles(14);
+    });
+
+    // Preparar globo visual limpio al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      const { words } = buildPhraseStructure(phraseInput.value.trim());
+      speechBubble.classList.add('visible');
+      words.forEach(w => w.charSpans.forEach(c => c.span.classList.add('painted')));
+    });
+  </script>
+</body>
+</html>

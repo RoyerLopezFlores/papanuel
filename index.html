@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Papá Noel Hablando - Voz Clara + Lip-Sync por Amplitud</title>
+  <title>Papá Noel Hablando - Animación Dinámica + Lip-Sync por Amplitud</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -98,22 +98,51 @@
       pointer-events: none;
     }
 
-    #santaMid,
-    #santaOpen,
-    #santaBlink {
-      opacity: 0;
-      transition: opacity 38ms ease-out;
+    /* Orden de capas independientes */
+    #santaClosed {
+      z-index: 1;
     }
 
-    #santaMid.active,
-    #santaOpen.active,
-    #santaBlink.active {
+    /* Máscara radial suavizada solo alrededor de la boca (evita saltos en sombrero o traje) */
+    .mouth-layer {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 38ms ease-out;
+      -webkit-mask-image: radial-gradient(ellipse 14% 12% at 42% 55.5%, #000 62%, transparent 100%);
+      mask-image: radial-gradient(ellipse 14% 12% at 42% 55.5%, #000 62%, transparent 100%);
+    }
+
+    /* Máscara radial suavizada solo alrededor de ojos y cejas (combina libremente con la boca) */
+    .eye-layer {
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 75ms ease-out;
+      -webkit-mask-image: radial-gradient(ellipse 15% 11% at 40% 37%, #000 65%, transparent 100%);
+      mask-image: radial-gradient(ellipse 15% 11% at 40% 37%, #000 65%, transparent 100%);
+    }
+
+    /* Pose completa ofreciendo el regalo */
+    .pose-layer {
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.992);
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mouth-layer.active,
+    .eye-layer.active {
       opacity: 1;
+    }
+
+    .pose-layer.active {
+      opacity: 1;
+      transform: scale(1);
     }
 
     /* Destello mágico sobre el regalo */
     .gift-sparkle {
       position: absolute;
+      z-index: 5;
       left: 19.5%;
       top: 61%;
       width: 13%;
@@ -121,9 +150,16 @@
       pointer-events: none;
       opacity: 0;
       transform: scale(0.7);
-      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-      background: radial-gradient(circle, rgba(255, 223, 93, 0.72) 0%, rgba(255, 223, 93, 0) 72%);
-      filter: drop-shadow(0 0 12px rgba(255, 200, 0, 0.95));
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+      background: radial-gradient(circle, rgba(255, 223, 93, 0.78) 0%, rgba(255, 223, 93, 0) 72%);
+      filter: drop-shadow(0 0 14px rgba(255, 200, 0, 0.95));
+    }
+
+    .gift-sparkle.offering-pos {
+      left: 17%;
+      top: 58%;
+      width: 19%;
+      height: 26%;
     }
 
     .gift-sparkle.active {
@@ -140,6 +176,7 @@
     /* Globo de diálogo */
     .speech-bubble {
       position: absolute;
+      z-index: 6;
       left: 53.5%;
       top: 8.5%;
       right: 4.5%;
@@ -239,6 +276,7 @@
     /* Botón rápido sobre el escenario */
     .stage-play-btn {
       position: absolute;
+      z-index: 7;
       right: 20px;
       bottom: 18px;
       background: linear-gradient(135deg, #d62828, #9e141b);
@@ -265,6 +303,7 @@
     /* Indicador de estado arriba a la izquierda */
     .live-badge {
       position: absolute;
+      z-index: 7;
       top: 16px;
       left: 18px;
       background: rgba(43, 30, 30, 0.85);
@@ -309,7 +348,7 @@
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .row {
@@ -422,6 +461,11 @@
       width: fit-content;
     }
 
+    .mouth-state-pill.mid {
+      background: rgba(244, 185, 66, 0.24);
+      color: #f4b942;
+    }
+
     .mouth-state-pill.open {
       background: rgba(74, 222, 128, 0.22);
       color: #4ade80;
@@ -457,6 +501,17 @@
       width: 3px;
       background: #ffffff;
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .threshold-marker-high {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(244, 185, 66, 0.95);
+      box-shadow: 0 0 5px rgba(244, 185, 66, 0.8);
       pointer-events: none;
       z-index: 2;
     }
@@ -498,6 +553,54 @@
       gap: 10px;
       font-size: 0.85rem;
       color: #5b4646;
+    }
+
+    .poses-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e6dada;
+      font-size: 0.84rem;
+      color: #5b4646;
+    }
+
+    .pose-chip {
+      background: #f6f0f0;
+      border: 1.5px solid #e0cece;
+      color: #4a3434;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pose-chip:hover,
+    .pose-chip.active {
+      background: #2b1e1e;
+      border-color: #2b1e1e;
+      color: #fff;
+    }
+
+    .gesture-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .gesture-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--christmas-red);
+      cursor: pointer;
     }
 
     .voice-select {
@@ -569,25 +672,52 @@
   <div class="snow-bg"></div>
 
   <main class="app-wrapper">
-    <!-- ESCENA -->
+    <!-- ESCENA MULTI-CAPA (6 CUADROS EN 2400x1792) -->
     <section class="stage" id="stage" title="Haz clic para escuchar a Papá Noel">
       <div class="santa-character" id="santaCharacter">
+        <!-- 1. Base: boca cerrada + ojos cerrados sonriendo -->
         <img
           src="./papanuel_dedo_boca_cerrada.jpg"
-          alt="Papá Noel boca cerrada"
+          alt="Papá Noel base"
           class="santa-frame"
           id="santaClosed"
         />
-        <!-- Opcional si en el futuro añades papanuel_dedo_boca_media.jpg -->
-        <img alt="" class="santa-frame" id="santaMid" style="display: none;" />
+
+        <!-- 2. Capas de boca (enmascaradas solo en la zona de la boca) -->
+        <img
+          src="./papanuel_dedo_boca_media.jpg"
+          alt="Papá Noel boca semiabierta"
+          class="santa-frame mouth-layer"
+          id="santaMid"
+        />
         <img
           src="./papanuel_dedo_boca_abierta.jpg"
           alt="Papá Noel boca abierta"
-          class="santa-frame"
+          class="santa-frame mouth-layer"
           id="santaOpen"
         />
-        <!-- Opcional si en el futuro añades papanuel_ojos_abiertos.jpg -->
-        <img alt="" class="santa-frame" id="santaBlink" style="display: none;" />
+
+        <!-- 3. Capas de ojos (enmascaradas solo en ojos y cejas) -->
+        <img
+          src="./papanuel_ojos_abiertos.jpg"
+          alt="Papá Noel ojos abiertos"
+          class="santa-frame eye-layer active"
+          id="santaEyesOpen"
+        />
+        <img
+          src="./papanuel_guino.jpg"
+          alt="Papá Noel guiñando un ojo"
+          class="santa-frame eye-layer"
+          id="santaWink"
+        />
+
+        <!-- 4. Pose especial ofreciendo el regalo -->
+        <img
+          src="./papanuel_entregando_regalo.jpg"
+          alt="Papá Noel entregando el regalo"
+          class="santa-frame pose-layer"
+          id="santaOffering"
+        />
 
         <div class="gift-sparkle" id="giftSparkle"></div>
       </div>
@@ -618,7 +748,7 @@
           placeholder="Escribe la frase que dirá Papá Noel..."
         />
 
-        <button class="btn btn-primary" id="speakClearBtn" type="button" title="Pronuncia la frase con voz clara en español sincronizando boca y palabras">
+        <button class="btn btn-primary" id="speakClearBtn" type="button" title="Pronuncia la frase con voz clara en español sincronizando boca, ojos y palabras">
           🗣️ Hablar Frase
         </button>
 
@@ -636,18 +766,19 @@
         </button>
       </div>
 
-      <!-- Fila 2: Medidor de Amplitud RMS en vivo -->
+      <!-- Fila 2: Medidor de Amplitud RMS en vivo (3 niveles: Cerrada / Semiabierta / Abierta) -->
       <div class="analyzer-panel">
         <div class="analyzer-title">
-          <strong>Analizador Lip-Sync (RMS)</strong>
+          <strong>Analizador Lip-Sync (RMS 3 Niveles)</strong>
           <span>Amplitud vocal: <b id="rmsValueText">0%</b></span>
           <span class="mouth-state-pill" id="mouthStatePill">Boca: CERRADA</span>
         </div>
 
         <div class="meter-container">
-          <div class="meter-track" title="Cuando la barra supera la línea blanca, Papá Noel abre la boca">
+          <div class="meter-track" title="Blanca: umbral semiabierta | Dorada: umbral boca abierta">
             <div class="meter-fill" id="meterFill"></div>
             <div class="threshold-marker" id="thresholdMarker" style="left: 18%;"></div>
+            <div class="threshold-marker-high" id="highThresholdMarker" style="left: 28%;"></div>
           </div>
           <canvas id="waveCanvas" width="520" height="36"></canvas>
         </div>
@@ -657,7 +788,7 @@
             <span>Umbral apertura</span>
             <span id="thresholdLabel">18%</span>
           </label>
-          <input type="range" id="thresholdSlider" min="4" max="60" value="18" />
+          <input type="range" id="thresholdSlider" min="4" max="55" value="18" />
 
           <label for="sensitivitySlider">
             <span>Sensibilidad</span>
@@ -690,6 +821,24 @@
           <select id="voiceSelect" class="voice-select" title="Elige la voz en español instalada en tu navegador"></select>
         </div>
       </div>
+
+      <!-- Fila 4: Poses / Expresiones interactivas + Gestos automáticos -->
+      <div class="poses-bar">
+        <div class="row">
+          <span style="font-weight: 800;">Poses / Expresiones:</span>
+          <button class="pose-chip" type="button" data-pose="eyesOpen">👀 Ojos Abiertos</button>
+          <button class="pose-chip" type="button" data-pose="eyesClosed">😌 Ojos Cerrados</button>
+          <button class="pose-chip" type="button" data-pose="wink">😉 Guiño</button>
+          <button class="pose-chip" type="button" data-pose="mouthMid">😮 Boca Media</button>
+          <button class="pose-chip" type="button" data-pose="mouthOpen">😄 Boca Abierta</button>
+          <button class="pose-chip" type="button" data-pose="offering">🎁 Entregando Regalo</button>
+        </div>
+
+        <label class="gesture-toggle">
+          <input type="checkbox" id="autoGesturesToggle" checked />
+          <span>Gestos automáticos (Entregar regalo + Guiño)</span>
+        </label>
+      </div>
     </section>
   </main>
 
@@ -700,7 +849,9 @@
     const santaCharacter = document.getElementById('santaCharacter');
     const santaMid = document.getElementById('santaMid');
     const santaOpen = document.getElementById('santaOpen');
-    const santaBlink = document.getElementById('santaBlink');
+    const santaEyesOpen = document.getElementById('santaEyesOpen');
+    const santaWink = document.getElementById('santaWink');
+    const santaOffering = document.getElementById('santaOffering');
     const speechBubble = document.getElementById('speechBubble');
     const speechText = document.getElementById('speechText');
     const giftSparkle = document.getElementById('giftSparkle');
@@ -717,10 +868,12 @@
     const micBtn = document.getElementById('micBtn');
     const stopBtn = document.getElementById('stopBtn');
     const voiceSelect = document.getElementById('voiceSelect');
+    const autoGesturesToggle = document.getElementById('autoGesturesToggle');
 
     // Medidor de Amplitud
     const meterFill = document.getElementById('meterFill');
     const thresholdMarker = document.getElementById('thresholdMarker');
+    const highThresholdMarker = document.getElementById('highThresholdMarker');
     const thresholdSlider = document.getElementById('thresholdSlider');
     const thresholdLabel = document.getElementById('thresholdLabel');
     const sensitivitySlider = document.getElementById('sensitivitySlider');
@@ -732,8 +885,8 @@
 
     // Estado Web Audio + Voz
     let audioCtx = null;
-    let silentAnalyser = null; // Analizador silencioso para voz TTS (no emite pitidos a los altavoces)
-    let audibleAnalyser = null; // Analizador conectado a altavoces para archivos .mp3/.wav
+    let silentAnalyser = null;
+    let audibleAnalyser = null;
     let activeAnalyser = null;
     let timeDomainData = null;
     let freqData = null;
@@ -748,39 +901,84 @@
     let smoothedAmplitude = 0;
     let isMouthCurrentlyOpen = false;
     let isBusySpeaking = false;
+    let isManualPoseLocked = false;
+    let isWinkingNow = false;
+    let isBlinkingNow = false;
+    let blinkTimeoutId = null;
+
     let animationTimers = [];
+    let finaleTimers = [];
     let activeOscillators = [];
     let spanishVoices = [];
 
-    // Sprites opcionales futuros
-    let hasMidMouthSprite = false;
-    let hasOpenEyesSprite = false;
-
-    function probeOptionalSprites() {
-      const testMid = new Image();
-      testMid.onload = () => {
-        hasMidMouthSprite = true;
-        santaMid.src = './papanuel_dedo_boca_media.jpg';
-        santaMid.style.display = 'block';
-      };
-      testMid.src = './papanuel_dedo_boca_media.jpg';
-
-      const testEyes = new Image();
-      testEyes.onload = () => {
-        hasOpenEyesSprite = true;
-        santaBlink.src = './papanuel_ojos_abiertos.jpg';
-        santaBlink.style.display = 'block';
-        santaBlink.classList.add('active');
-        setInterval(() => {
-          santaBlink.classList.remove('active');
-          setTimeout(() => santaBlink.classList.add('active'), 160);
-        }, 3800 + Math.random() * 1600);
-      };
-      testEyes.src = './papanuel_ojos_abiertos.jpg';
+    // =========================================================================
+    // CONTROL DE EXPRESIONES INDEPENDIENTES (3 BOCAS x 3 OJOS + POSE REGALO)
+    // =========================================================================
+    function setEyeExpression(mode) {
+      // mode: 'open' | 'closed' | 'wink'
+      santaEyesOpen.classList.toggle('active', mode === 'open');
+      santaWink.classList.toggle('active', mode === 'wink');
     }
-    probeOptionalSprites();
 
-    // Cargar y priorizar voces en español (prefiriendo voces masculinas naturales si existen)
+    function setMouthState(level) {
+      // level: 'closed' | 'mid' | 'open'
+      santaMid.classList.toggle('active', level === 'mid');
+      santaOpen.classList.toggle('active', level === 'open');
+
+      mouthStatePill.classList.remove('mid', 'open');
+      if (level === 'open') {
+        mouthStatePill.textContent = 'Boca: ABIERTA';
+        mouthStatePill.classList.add('open');
+      } else if (level === 'mid') {
+        mouthStatePill.textContent = 'Boca: SEMIABIERTA';
+        mouthStatePill.classList.add('mid');
+      } else {
+        mouthStatePill.textContent = 'Boca: CERRADA';
+      }
+    }
+
+    function setOfferingPose(active) {
+      santaOffering.classList.toggle('active', active);
+      giftSparkle.classList.toggle('offering-pos', active);
+    }
+
+    function clearPoseChipsActive() {
+      document.querySelectorAll('.pose-chip.active').forEach(c => c.classList.remove('active'));
+    }
+
+    // Parpadeo natural automático cada 3.2 - 5.2 segundos (en reposo y mientras habla)
+    function scheduleNextIdleBlink() {
+      if (blinkTimeoutId) clearTimeout(blinkTimeoutId);
+      const delay = 3200 + Math.random() * 2000;
+      blinkTimeoutId = setTimeout(() => {
+        if (!isManualPoseLocked && !isWinkingNow && !santaOffering.classList.contains('active')) {
+          isBlinkingNow = true;
+          setEyeExpression('closed');
+          setTimeout(() => {
+            isBlinkingNow = false;
+            if (!isManualPoseLocked && !isWinkingNow && !santaOffering.classList.contains('active')) {
+              setEyeExpression('open');
+            }
+          }, 150);
+        }
+        scheduleNextIdleBlink();
+      }, delay);
+    }
+    scheduleNextIdleBlink();
+
+    // Actualizar marcadores visuales de umbral en el medidor RMS
+    function syncThresholdUI() {
+      const val = Number(thresholdSlider.value);
+      const highVal = Math.min(85, Math.round(val * 1.55));
+      thresholdLabel.textContent = `${val}%`;
+      thresholdMarker.style.left = `${val}%`;
+      highThresholdMarker.style.left = `${highVal}%`;
+    }
+    syncThresholdUI();
+
+    // =========================================================================
+    // VOCES EN ESPAÑOL
+    // =========================================================================
     function populateSpanishVoices() {
       if (!('speechSynthesis' in window)) return;
       const allVoices = window.speechSynthesis.getVoices();
@@ -789,7 +987,6 @@
       const esVoices = allVoices.filter(v => /^es([-_]|$)/i.test(v.lang));
       spanishVoices = esVoices.length ? esVoices : allVoices;
 
-      // Ordenar poniendo primero voces masculinas naturales en español (Alvaro, Jorge, Alonso, Pablo, Raul, Tomas, Google español...)
       spanishVoices.sort((a, b) => {
         const score = (v) => {
           let s = 0;
@@ -820,20 +1017,20 @@
       window.speechSynthesis.onvoiceschanged = populateSpanishVoices;
     }
 
-    // Inicializa el motor Web Audio con 2 rutas:
-    // - silentAnalyser: analiza la envolvente fonética de la voz hablada SIN enviar ruido a los parlantes
-    // - audibleAnalyser: analiza y reproduce archivos .mp3/.wav reales por los parlantes
+    // =========================================================================
+    // MOTOR WEB AUDIO (DOBLE BUS + ANALIZADOR RMS DE 3 NIVELES)
+    // =========================================================================
     function ensureAudioEngine() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
         silentAnalyser = audioCtx.createAnalyser();
         silentAnalyser.fftSize = 1024;
-        silentAnalyser.smoothingTimeConstant = 0.52;
+        silentAnalyser.smoothingTimeConstant = 0.5;
 
         audibleAnalyser = audioCtx.createAnalyser();
         audibleAnalyser.fftSize = 1024;
-        audibleAnalyser.smoothingTimeConstant = 0.52;
+        audibleAnalyser.smoothingTimeConstant = 0.5;
         audibleAnalyser.connect(audioCtx.destination);
 
         timeDomainData = new Float32Array(1024);
@@ -844,11 +1041,10 @@
       }
     }
 
-    // Actualiza la apertura de boca de Papá Noel según la amplitud medida
     function applyLipSyncFromAmplitude(amplitudePercent) {
-      const threshold = Number(thresholdSlider.value);
-      const openThreshold = threshold;
-      const closeThreshold = Math.max(2, threshold * 0.7);
+      const openThreshold = Number(thresholdSlider.value);
+      const closeThreshold = Math.max(2, openThreshold * 0.7);
+      const highThreshold = Math.min(85, openThreshold * 1.55);
 
       if (!isMouthCurrentlyOpen && amplitudePercent >= openThreshold) {
         isMouthCurrentlyOpen = true;
@@ -856,24 +1052,12 @@
         isMouthCurrentlyOpen = false;
       }
 
-      if (hasMidMouthSprite) {
-        const highThreshold = Math.min(85, openThreshold * 1.75);
-        if (!isMouthCurrentlyOpen) {
-          santaMid.classList.remove('active');
-          santaOpen.classList.remove('active');
-          updateMouthBadge('CERRADA', false);
-        } else if (amplitudePercent >= highThreshold) {
-          santaMid.classList.remove('active');
-          santaOpen.classList.add('active');
-          updateMouthBadge('ABIERTA (ALTA)', true);
-        } else {
-          santaOpen.classList.remove('active');
-          santaMid.classList.add('active');
-          updateMouthBadge('SEMIABIERTA', true);
-        }
+      if (!isMouthCurrentlyOpen) {
+        setMouthState('closed');
+      } else if (amplitudePercent >= highThreshold) {
+        setMouthState('open');
       } else {
-        santaOpen.classList.toggle('active', isMouthCurrentlyOpen);
-        updateMouthBadge(isMouthCurrentlyOpen ? 'ABIERTA' : 'CERRADA', isMouthCurrentlyOpen);
+        setMouthState('mid');
       }
 
       if (amplitudePercent > closeThreshold) {
@@ -886,12 +1070,6 @@
       }
     }
 
-    function updateMouthBadge(label, isOpen) {
-      mouthStatePill.textContent = `Boca: ${label}`;
-      mouthStatePill.classList.toggle('open', isOpen);
-    }
-
-    // Bucle en tiempo real que mide la amplitud RMS desde activeAnalyser
     function startAmplitudeLoop(analyserNode) {
       activeAnalyser = analyserNode;
       if (rafId) cancelAnimationFrame(rafId);
@@ -909,7 +1087,7 @@
 
         const gainFactor = Number(sensitivitySlider.value);
         const rawPercent = Math.min(100, rms * 290 * gainFactor);
-        const smoothing = rawPercent > smoothedAmplitude ? 0.55 : 0.26;
+        const smoothing = rawPercent > smoothedAmplitude ? 0.56 : 0.27;
         smoothedAmplitude = smoothedAmplitude + (rawPercent - smoothedAmplitude) * smoothing;
 
         const roundedAmp = Math.round(smoothedAmplitude);
@@ -957,10 +1135,16 @@
     }
     drawIdleCanvas();
 
-    // Detiene cualquier voz, oscilador silencioso, micrófono o temporizador activo
-    function stopEverything(cancelSpeech = true) {
+    function clearFinaleTimers() {
+      finaleTimers.forEach(id => clearTimeout(id));
+      finaleTimers = [];
+    }
+
+    // Detiene audio activo y timers; si resetVisuals=true vuelve a reposo total
+    function stopEverything(cancelSpeech = true, resetVisuals = true) {
       animationTimers.forEach(id => clearTimeout(id));
       animationTimers = [];
+      clearFinaleTimers();
 
       activeOscillators.forEach(osc => {
         try { osc.stop(); } catch (_) {}
@@ -998,6 +1182,9 @@
 
       activeAnalyser = null;
       isBusySpeaking = false;
+      isManualPoseLocked = false;
+      clearPoseChipsActive();
+
       micBtn.classList.remove('recording');
       micBtn.textContent = '🎙️ Micrófono';
       liveBadge.classList.remove('visible');
@@ -1006,15 +1193,56 @@
       isMouthCurrentlyOpen = false;
       meterFill.style.width = '0%';
       rmsValueText.textContent = '0%';
-      santaOpen.classList.remove('active');
-      santaMid.classList.remove('active');
+      setMouthState('closed');
       santaCharacter.style.transform = 'translateY(0px) scale(1)';
-      updateMouthBadge('CERRADA', false);
       document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
       drawIdleCanvas();
+
+      if (resetVisuals) {
+        isWinkingNow = false;
+        setOfferingPose(false);
+        setEyeExpression('open');
+        giftSparkle.classList.remove('active');
+      }
     }
 
-    // Construye las palabras y letras en el globo, guardando su posición para sincronizarlas con la voz
+    // Coreografía final tras terminar la frase: Guiño (0.9s) -> Entregando Regalo (2.2s) -> Reposo
+    function finishSpeechAndTriggerFinale() {
+      stopEverything(false, false);
+
+      if (!autoGesturesToggle.checked) {
+        setOfferingPose(false);
+        setEyeExpression('open');
+        giftSparkle.classList.remove('active');
+        return;
+      }
+
+      // 1. Guiño encantador de 0.9s
+      isWinkingNow = true;
+      setOfferingPose(false);
+      setEyeExpression('wink');
+
+      const offerId = setTimeout(() => {
+        isWinkingNow = false;
+        setEyeExpression('open');
+        // 2. Transición suave a pose entregando el regalo con destello dorado (2.2s)
+        setOfferingPose(true);
+        giftSparkle.classList.add('active');
+
+        const backToIdleId = setTimeout(() => {
+          setOfferingPose(false);
+          giftSparkle.classList.remove('active');
+          setEyeExpression('open');
+        }, 2200);
+        finaleTimers.push(backToIdleId);
+      }, 900);
+
+      finaleTimers.push(offerId);
+    }
+
+    // =========================================================================
+    // PINTADO DE PALABRAS + ENVOLVENTE FONÉTICA AL ANALYSERNODE SILENCIOSO
+    // =========================================================================
     function buildPhraseStructure(rawText) {
       speechText.innerHTML = '';
       const rawTokens = rawText.trim().split(/\s+/).filter(Boolean);
@@ -1028,7 +1256,7 @@
         wordSpan.className = 'word';
 
         const alphaOnly = token.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
-        const isGiftWord = alphaOnly.includes('regalo') || token.includes('🎁');
+        const isGiftWord = alphaOnly.includes('regalo') || alphaOnly.includes('sorpresa') || token.includes('🎁');
         if (isGiftWord) wordSpan.classList.add('gift-word');
 
         const charSpans = [];
@@ -1042,12 +1270,11 @@
 
         speechText.appendChild(wordSpan);
 
-        // Texto limpio pronunciable para el motor de voz (sin emojis)
         const spokenToken = token.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
         const startCharIdx = cleanCursor;
         if (spokenToken) {
           cleanParts.push(spokenToken);
-          cleanCursor += spokenToken.length + 1; // +1 por el espacio
+          cleanCursor += spokenToken.length + 1;
         }
 
         words.push({
@@ -1069,8 +1296,6 @@
       };
     }
 
-    // Inyecta la envolvente acústica de una palabra pronunciada hacia el AnalyserNode silencioso
-    // Así el medidor RMS, el espectro y la boca reaccionan a cada vocal real SIN emitir ruido extra
     function injectWordEnvelopeToSilentAnalyser(spokenWord) {
       if (!audioCtx || !silentAnalyser || !spokenWord) return;
 
@@ -1087,13 +1312,13 @@
         let freq = 140;
 
         if (OPEN_VOWEL.test(ch)) {
-          amp = 0.34; // Vocal abierta (A, E, O) -> gran apertura
+          amp = 0.36; // Dispara nivel ABIERTA
           freq = 135 + ((idx * 19) % 40);
         } else if (CLOSED_VOWEL.test(ch)) {
-          amp = 0.22; // Vocal cerrada (I, U) -> apertura media
+          amp = 0.21; // Dispara nivel SEMIABIERTA (boca media)
           freq = 165 + ((idx * 13) % 30);
         } else if (VOICED_CONS.test(ch)) {
-          amp = 0.08; // Consonante sonora -> vibración baja
+          amp = 0.09; // Vibración suave
           freq = 115;
         }
 
@@ -1108,7 +1333,6 @@
           gain.gain.linearRampToValueAtTime(amp, offsetSec + 0.018);
           gain.gain.exponentialRampToValueAtTime(0.001, offsetSec + stepSec * 0.92);
 
-          // Conectado ÚNICAMENTE a silentAnalyser (NO a destination -> 0 ruido en altavoces)
           osc.connect(gain);
           gain.connect(silentAnalyser);
 
@@ -1121,12 +1345,10 @@
       });
     }
 
-    // Pinta las letras de una palabra y resalta la palabra actual mientras la voz la dice
     function revealWordWithAnimation(wordObj, allWords) {
       if (wordObj.triggered) return;
       wordObj.triggered = true;
 
-      // Asegurar que palabras previas queden pintadas completas
       for (let i = 0; i < wordObj.wordIndex; i++) {
         const prev = allWords[i];
         prev.triggered = true;
@@ -1138,11 +1360,17 @@
       document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
       wordObj.wordSpan.classList.add('speaking-now');
 
+      // Al decir "hola", guiña/sonríe cálidamente con ojos cerrados un instante; al decir "regalo", brilla la caja
       if (wordObj.isGiftWord) {
         giftSparkle.classList.add('active');
+      } else if (/hola/i.test(wordObj.spokenToken) && autoGesturesToggle.checked && !isBlinkingNow) {
+        setEyeExpression('closed');
+        const openBackId = setTimeout(() => {
+          if (!isWinkingNow && !isManualPoseLocked) setEyeExpression('open');
+        }, 380);
+        animationTimers.push(openBackId);
       }
 
-      // Pintar letra por letra dentro de la palabra actual
       wordObj.charSpans.forEach((c, idx) => {
         const tId = setTimeout(() => {
           c.span.classList.add('painted');
@@ -1153,22 +1381,20 @@
         animationTimers.push(tId);
       });
 
-      // Enviar la energía silábica de esta palabra al analizador de amplitud
       injectWordEnvelopeToSilentAnalyser(wordObj.spokenToken);
     }
 
     // =========================================================================
-    // MODO PRINCIPAL: VOZ HABLADA CLARA EN ESPAÑOL + LIP-SYNC POR AMPLITUD
+    // MODO 1: VOZ CLARA EN ESPAÑOL + LIP-SYNC DE 3 NIVELES + GESTOS FINALES
     // =========================================================================
     function speakUnderstandablePhrase() {
       const rawText = phraseInput.value.trim();
       if (!rawText) return;
 
       const wasSpeaking = 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
-      stopEverything(true);
+      stopEverything(true, true);
       ensureAudioEngine();
 
-      // Pequeña pausa si había una locución previa cancelándose en Chromium
       setTimeout(() => {
         runSpeechWithAmplitudeSync(rawText);
       }, wasSpeaking ? 45 : 0);
@@ -1178,6 +1404,8 @@
       const { words, cleanSpeechString } = buildPhraseStructure(rawText);
       speechBubble.classList.add('visible');
       giftSparkle.classList.remove('active');
+      setOfferingPose(false);
+      setEyeExpression('open');
 
       isBusySpeaking = true;
       liveBadgeText.textContent = 'Voz en Español + Lip-Sync Activo';
@@ -1188,7 +1416,6 @@
       let boundaryEventFired = false;
       let fallbackWordTimers = [];
 
-      // Planificador de respaldo por si la voz elegida (ej. Google remoto) no emite eventos onboundary
       function scheduleFallbackWordSync() {
         let cursorMs = 60;
         words.forEach((w) => {
@@ -1216,8 +1443,6 @@
         if (chosenVoice) {
           utterance.voice = chosenVoice;
           utterance.lang = chosenVoice.lang;
-          // Si es una voz natural/masculina usamos tono casi natural para máxima claridad;
-          // si es voz femenina de escritorio la bajamos ligeramente sin distorsionar
           const isMale = /alvaro|jorge|alonso|tomas|gonzalo|emilio|pablo|raul|dario|rodrigo/i.test(chosenVoice.name);
           utterance.pitch = isMale ? 0.92 : 0.88;
         } else {
@@ -1228,7 +1453,6 @@
         utterance.volume = 1.0;
 
         utterance.onstart = () => {
-          // Arrancar respaldo; si onboundary se dispara en la primera palabra, onboundary toma el mando exacto
           scheduleFallbackWordSync();
         };
 
@@ -1250,30 +1474,28 @@
         };
 
         utterance.onend = () => {
-          // Asegurar que todas las letras hayan quedado pintadas al terminar de hablar
           words.forEach(w => {
             w.wordSpan.classList.remove('speaking-now');
             w.wordSpan.classList.add('painted-done');
             w.charSpans.forEach(c => c.span.classList.add('painted'));
           });
 
-          setTimeout(() => {
-            stopEverything(false);
-          }, 260);
+          const endId = setTimeout(() => {
+            finishSpeechAndTriggerFinale();
+          }, 220);
+          animationTimers.push(endId);
         };
 
         utterance.onerror = () => {
-          // Si el navegador bloqueó el autoplay antes del primer clic, pintar visualmente
           const totalFallbackMs = scheduleFallbackWordSync();
-          const endId = setTimeout(() => stopEverything(false), totalFallbackMs + 300);
+          const endId = setTimeout(() => finishSpeechAndTriggerFinale(), totalFallbackMs + 280);
           animationTimers.push(endId);
         };
 
         window.speechSynthesis.speak(utterance);
       } else {
-        // Navegador sin Web Speech API: animación visual + analizador
         const totalFallbackMs = scheduleFallbackWordSync();
-        const endId = setTimeout(() => stopEverything(false), totalFallbackMs + 300);
+        const endId = setTimeout(() => finishSpeechAndTriggerFinale(), totalFallbackMs + 280);
         animationTimers.push(endId);
       }
     }
@@ -1283,7 +1505,7 @@
     // =========================================================================
     async function handleAudioFileUpload(file) {
       if (!file) return;
-      stopEverything(true);
+      stopEverything(true, true);
       ensureAudioEngine();
 
       const arrayBuffer = await file.arrayBuffer();
@@ -1298,7 +1520,7 @@
 
     function playDecodedUserAudio() {
       if (!decodedUserAudioBuffer) return;
-      stopEverything(true);
+      stopEverything(true, true);
       ensureAudioEngine();
 
       const source = audioCtx.createBufferSource();
@@ -1310,7 +1532,6 @@
       liveBadgeText.textContent = 'Reproduciendo MP3/WAV + Lip-Sync Real';
       liveBadge.classList.add('visible');
 
-      // Pintar las palabras repartidas en la duración exacta del audio cargado
       const rawText = phraseInput.value.trim();
       if (rawText) {
         const { words } = buildPhraseStructure(rawText);
@@ -1336,7 +1557,7 @@
 
       source.onended = () => {
         if (activeBufferSource === source) {
-          stopEverything(false);
+          finishSpeechAndTriggerFinale();
         }
       };
     }
@@ -1346,12 +1567,12 @@
     // =========================================================================
     async function toggleLiveMicrophone() {
       if (micStream) {
-        stopEverything(true);
+        stopEverything(true, true);
         return;
       }
 
       try {
-        stopEverything(true);
+        stopEverything(true, true);
         ensureAudioEngine();
 
         micStream = await navigator.mediaDevices.getUserMedia({
@@ -1359,7 +1580,7 @@
         });
 
         micSourceNode = audioCtx.createMediaStreamSource(micStream);
-        micSourceNode.connect(silentAnalyser); // Sin salida a altavoces para evitar acople
+        micSourceNode.connect(silentAnalyser);
 
         micBtn.classList.add('recording');
         micBtn.textContent = '🔴 Escuchando...';
@@ -1401,12 +1622,56 @@
       }
     }
 
-    // Eventos UI
-    thresholdSlider.addEventListener('input', () => {
-      const val = thresholdSlider.value;
-      thresholdLabel.textContent = `${val}%`;
-      thresholdMarker.style.left = `${val}%`;
+    // =========================================================================
+    // PREVISUALIZACIÓN MANUAL DE POSES / EXPRESIONES
+    // =========================================================================
+    document.querySelectorAll('.pose-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const pose = chip.dataset.pose;
+        const wasActive = chip.classList.contains('active');
+
+        stopEverything(true, true);
+
+        if (wasActive) {
+          // Desactivar previsualización manual y volver a ojos abiertos + parpadeo normal
+          isManualPoseLocked = false;
+          return;
+        }
+
+        isManualPoseLocked = true;
+        chip.classList.add('active');
+
+        switch (pose) {
+          case 'eyesOpen':
+            setEyeExpression('open');
+            setMouthState('closed');
+            break;
+          case 'eyesClosed':
+            setEyeExpression('closed');
+            setMouthState('closed');
+            break;
+          case 'wink':
+            setEyeExpression('wink');
+            setMouthState('closed');
+            break;
+          case 'mouthMid':
+            setEyeExpression('open');
+            setMouthState('mid');
+            break;
+          case 'mouthOpen':
+            setEyeExpression('open');
+            setMouthState('open');
+            break;
+          case 'offering':
+            setOfferingPose(true);
+            giftSparkle.classList.add('active');
+            break;
+        }
+      });
     });
+
+    // Eventos UI
+    thresholdSlider.addEventListener('input', syncThresholdUI);
 
     sensitivitySlider.addEventListener('input', () => {
       sensitivityLabel.textContent = `${Number(sensitivitySlider.value).toFixed(1)}x`;
@@ -1429,7 +1694,7 @@
 
     replayLoadedAudioBtn.addEventListener('click', playDecodedUserAudio);
     micBtn.addEventListener('click', toggleLiveMicrophone);
-    stopBtn.addEventListener('click', () => stopEverything(true));
+    stopBtn.addEventListener('click', () => stopEverything(true, true));
 
     phraseInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') speakUnderstandablePhrase();
@@ -1442,7 +1707,7 @@
       });
     });
 
-    // Al abrir la página, mostrar la frase pintada lista y disparar locución si el navegador lo permite
+    // Mostrar la frase inicial pintada al abrir
     window.addEventListener('DOMContentLoaded', () => {
       const { words } = buildPhraseStructure(phraseInput.value.trim());
       speechBubble.classList.add('visible');
