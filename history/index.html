@@ -54,7 +54,14 @@
       letter-spacing: -.025em;
     }
 
-    .sound {
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .header-controls button {
       flex: none;
       padding: 10px 14px;
       border: 1px solid #826b54;
@@ -64,7 +71,7 @@
       cursor: pointer;
       font: 600 12px/1 Arial, sans-serif;
     }
-    .sound:hover { background: #443026; }
+    .header-controls button:hover { background: #443026; }
 
     .scene {
       position: relative;
@@ -157,7 +164,7 @@
     @media (max-width: 600px) {
       body { align-items: start; padding: 24px 12px; }
       .heading { align-items: center; margin: 0 4px 16px; }
-      .sound { padding: 10px; }
+      .header-controls button { padding: 10px; }
       .picture { aspect-ratio: 4 / 3; }
       .picture img { object-position: center; }
       .dialogue { min-height: 145px; margin: -34px 12px 12px; padding: 28px 20px 20px; }
@@ -177,7 +184,10 @@
         <p class="eyebrow">Una pequeña historia de Navidad</p>
         <h1>Un pequeño secreto</h1>
       </div>
-      <button class="sound" id="sound" type="button" aria-pressed="false">Activar sonido</button>
+      <div class="header-controls">
+        <button id="replay" type="button">Volver a ver</button>
+        <button id="sound" type="button" aria-pressed="false">Activar sonido</button>
+      </div>
     </header>
 
     <section class="scene" aria-label="Historia de Papá Noel">
@@ -207,6 +217,7 @@
     const picture = document.getElementById("picture");
     const giftImage = document.getElementById("gift-image");
     const sound = document.getElementById("sound");
+    const replay = document.getElementById("replay");
     const audioStatus = document.getElementById("audio-status");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -230,6 +241,7 @@
         soundEnabled = true;
         sound.setAttribute("aria-pressed", "true");
         sound.textContent = "Sonido: activado";
+        voice();
       } catch (error) {
         audioStatus.textContent = "No se pudo activar el sonido. Puedes continuar leyendo.";
       }
@@ -239,17 +251,21 @@
       if (!soundEnabled || !audio || audio.state !== "running") return;
       const now = audio.currentTime;
       const oscillator = audio.createOscillator();
+      const filter = audio.createBiquadFilter();
       const volume = audio.createGain();
-      oscillator.type = "triangle";
-      oscillator.frequency.setValueAtTime(145 + Math.random() * 35, now);
-      oscillator.frequency.exponentialRampToValueAtTime(110, now + 0.065);
+      oscillator.type = "sawtooth";
+      oscillator.frequency.setValueAtTime(180 + Math.random() * 45, now);
+      oscillator.frequency.exponentialRampToValueAtTime(135, now + 0.09);
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
       volume.gain.setValueAtTime(0.0001, now);
-      volume.gain.exponentialRampToValueAtTime(0.035, now + 0.012);
-      volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-      oscillator.connect(volume);
+      volume.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      oscillator.connect(filter);
+      filter.connect(volume);
       volume.connect(audio.destination);
       oscillator.start(now);
-      oscillator.stop(now + 0.08);
+      oscillator.stop(now + 0.11);
     }
 
     function completeText() {
@@ -299,7 +315,20 @@
       }
     });
 
-    timer = setTimeout(() => showScene(0), 2000);
+    function startStory() {
+      clearTimeout(timer);
+      scene = -1;
+      character = 0;
+      text.textContent = "";
+      announcement.textContent = "";
+      picture.classList.remove("reveal");
+      picture.querySelector("img").alt = "Papá Noel esconde una sorpresa detrás de su espalda.";
+      giftImage.alt = "";
+      timer = setTimeout(() => showScene(0), 2000);
+    }
+
+    replay.addEventListener("click", startStory);
+    startStory();
   </script>
 </body>
 </html>
