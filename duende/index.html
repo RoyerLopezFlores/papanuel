@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duende Navideño - Animación Interactiva por Capas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --elf-green: #186a3b;
+      --elf-green-dark: #0e4425;
+      --elf-red: #c81d25;
+      --elf-gold: #f4b942;
+      --ink: #251d1a;
+      --bubble-border: #186a3b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1b4d35 0%, #0d2b1d 62%, #06160e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Escenario 4:3 (2400x1792) con perspectiva 3D para Vista de Capas */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2400 / 1792;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #0d281b;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.56),
+        0 0 0 5px rgba(244, 185, 66, 0.88);
+      user-select: none;
+      perspective: 1400px;
+      transition: background 0.4s ease;
+    }
+
+    /* Fondos intercambiables + Parallax */
+    .parallax-bg {
+      position: absolute;
+      inset: -4%;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Tema 1: Taller Mágico (predeterminado) */
+    .stage[data-bg="workshop"] .parallax-bg {
+      background:
+        radial-gradient(circle at 26% 62%, rgba(244, 185, 66, 0.25) 0%, transparent 44%),
+        radial-gradient(circle at 76% 24%, rgba(255, 224, 140, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 52% 85%, rgba(200, 29, 37, 0.28) 0%, transparent 50%),
+        linear-gradient(180deg, #102d20 0%, #1a4732 54%, #102a1d 100%);
+    }
+
+    .workshop-lights {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background-image:
+        radial-gradient(7px 7px at 15% 12%, rgba(255, 224, 120, 0.85) 35%, transparent 100%),
+        radial-gradient(8px 8px at 32% 8%, rgba(255, 115, 115, 0.78) 35%, transparent 100%),
+        radial-gradient(7px 7px at 49% 14%, rgba(120, 240, 175, 0.8) 35%, transparent 100%),
+        radial-gradient(8px 8px at 68% 9%, rgba(255, 224, 120, 0.88) 35%, transparent 100%),
+        radial-gradient(7px 7px at 85% 15%, rgba(255, 130, 120, 0.8) 35%, transparent 100%);
+      animation: twinkleLights 3.2s ease-in-out infinite alternate;
+    }
+
+    .stage[data-bg="workshop"] .workshop-lights {
+      opacity: 1;
+    }
+
+    @keyframes twinkleLights {
+      from { opacity: 0.55; filter: blur(0.4px); }
+      to   { opacity: 1; filter: blur(0px); }
+    }
+
+    /* Tema 2: Bosque Invernal */
+    .stage[data-bg="night"] .parallax-bg {
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255, 246, 204, 0.94) 0%, rgba(255, 232, 165, 0.34) 6.5%, transparent 18%),
+        radial-gradient(ellipse at 32% 18%, rgba(56, 178, 138, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, #091529 0%, #122847 58%, #18365b 100%);
+    }
+
+    .night-decor {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .stage[data-bg="night"] .night-decor {
+      opacity: 1;
+    }
+
+    .night-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 12%, #fff 60%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 36% 18%, #ffeaa7 60%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 58% 9%, #fff 60%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 70% 34%, #fff 60%, transparent 100%),
+        radial-gradient(2px 2px at 88% 14%, #ffeaa7 60%, transparent 100%);
+      background-size: 460px 320px;
+      animation: twinkleLights 4s ease-in-out infinite alternate;
+    }
+
+    .snow-hills {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: -4%;
+      height: 28%;
+      background:
+        radial-gradient(ellipse 65% 95% at 22% 105%, #d6e8ff 65%, transparent 66%),
+        radial-gradient(ellipse 75% 110% at 78% 108%, #eaf3ff 65%, transparent 66%);
+    }
+
+    /* Tema 3: Estudio Blanco */
+    .stage[data-bg="white"] {
+      background: #ffffff;
+    }
+
+    .stage[data-bg="white"] .parallax-bg {
+      background: #ffffff;
+    }
+
+    /* Nieve en dos profundidades */
+    .snow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .snow-back {
+      z-index: 1;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 25%, rgba(255, 255, 255, 0.58) 50%, transparent 100%),
+        radial-gradient(3px 3px at 44% 60%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 30%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
+      background-size: 260px 260px;
+      animation: snowfallBack 16s linear infinite;
+    }
+
+    .snow-front {
+      z-index: 6;
+      background-image:
+        radial-gradient(4px 4px at 22% 18%, rgba(255, 255, 255, 0.78) 50%, transparent 100%),
+        radial-gradient(5px 5px at 66% 74%, rgba(255, 255, 255, 0.62) 50%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 88% 44%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
+      background-size: 360px 360px;
+      animation: snowfallFront 10s linear infinite;
+    }
+
+    .stage[data-bg="white"] .snow-layer {
+      opacity: 0;
+    }
+
+    @keyframes snowfallBack {
+      from { background-position: 0 0; }
+      to   { background-position: 50px 260px; }
+    }
+
+    @keyframes snowfallFront {
+      from { background-position: 0 0; }
+      to   { background-position: 95px 360px; }
+    }
+
+    /* Rig Jerárquico 3D (2400x1792) */
+    .rig-3d-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.exploded .rig-3d-scene {
+      transform: translateX(4%) rotateY(-20deg) rotateX(7deg) scale(0.92);
+    }
+
+    .bone {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .z-slice {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .stage.exploded .z-torso { transform: translateZ(0px); }
+    .stage.exploded .z-head  { transform: translateZ(48px); }
+    .stage.exploded .z-face  { transform: translateZ(78px); }
+    .stage.exploded .z-bell  { transform: translateZ(105px); }
+    .stage.exploded .z-arm   { transform: translateZ(135px); }
+
+    /* Pivotes medidos en extract_duende_layers.py (duende_pivots.json) */
+    #torsoRig { transform-origin: 38.06% 98%; }
+    #headRig  { transform-origin: 38.06% 63.45%; }
+    #bellRig  { transform-origin: 9.76% 53.01%; }
+    #armRig   { transform-origin: 16.9% 97.71%; }
+
+    .layer-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .layer-hidden {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
+
+    .mouth-layer {
+      opacity: 0;
+      transition: opacity 36ms ease-out;
+    }
+
+    .eye-layer {
+      opacity: 0;
+      transition: opacity 65ms ease-out;
+    }
+
+    .mouth-layer.active,
+    .eye-layer.active {
+      opacity: 1;
+    }
+
+    .arm-pose {
+      opacity: 0;
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .arm-pose.active {
+      opacity: 1;
+    }
+
+    /* Etiquetas flotantes en modo Vista 3D de Capas */
+    .layer-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fde68a;
+      border: 1.5px solid rgba(244, 185, 66, 0.88);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .stage.exploded .layer-tag {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hitboxes interactivos exactos */
+    .hitbox {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    #headHitbox {
+      left: 22%;
+      top: 15%;
+      width: 32%;
+      height: 47%;
+    }
+
+    #bellHitbox {
+      left: 3.33%;
+      top: 51.29%;
+      width: 12.12%;
+      height: 15%;
+    }
+
+    #armHitbox {
+      left: 9.46%;
+      top: 56.2%;
+      width: 23.08%;
+      height: 43%;
+      border-radius: 28%;
+    }
+
+    /* Brillo y partículas alrededor del regalo */
+    .gift-sparkle {
+      position: absolute;
+      left: 17.5%;
+      top: 61%;
+      width: 13%;
+      height: 19%;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.3s ease, transform 0.35s ease, left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
+      background: radial-gradient(circle, rgba(255, 223, 93, 0.86) 0%, rgba(255, 223, 93, 0) 72%);
+      filter: drop-shadow(0 0 14px rgba(255, 200, 0, 0.95));
+    }
+
+    .gift-sparkle.offering-pos {
+      left: 12.57%;
+      top: 58.43%;
+      width: 16.16%;
+      height: 22.83%;
+    }
+
+    .gift-sparkle.active {
+      opacity: 1;
+      transform: scale(1.25);
+      animation: pulseGift 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGift {
+      from { transform: scale(1.06) rotate(-4deg); }
+      to   { transform: scale(1.32) rotate(4deg); }
+    }
+
+    .finale-particles {
+      position: absolute;
+      left: 12%;
+      top: 57%;
+      width: 19%;
+      height: 26%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .spark-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+      pointer-events: none;
+      animation: burstParticle var(--dur, 1.25s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot)); }
+    }
+
+    /* Globo estilo cuento verde y dorado */
+    .speech-bubble {
+      position: absolute;
+      z-index: 8;
+      left: 54%;
+      top: 8.5%;
+      right: 4.5%;
+      min-height: 27%;
+      background: linear-gradient(180deg, #ffffff 0%, #f6fff8 100%);
+      border: 4px solid var(--bubble-border);
+      border-radius: 30px;
+      padding: clamp(14px, 2.5vw, 30px);
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.25),
+        inset 0 -4px 0 rgba(244, 185, 66, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      bottom: 24px;
+      width: 0;
+      height: 0;
+      border-top: 16px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-right: 26px solid var(--bubble-border);
+      transform: rotate(-12deg);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -19px;
+      bottom: 26px;
+      width: 0;
+      height: 0;
+      border-top: 13px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-right: 22px solid #f9fffb;
+      transform: rotate(-12deg);
+    }
+
+    .speech-text {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: clamp(1.02rem, 2.4vw, 2rem);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    .word {
+      display: inline-block;
+      margin-right: 0.26em;
+      border-radius: 8px;
+      padding: 0 3px;
+      transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .word.speaking-now {
+      color: var(--elf-red);
+      background: rgba(244, 185, 66, 0.34);
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .word.gift-word.speaking-now,
+    .word.gift-word.painted-done {
+      color: var(--elf-green);
+    }
+
+    .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px) scale(0.75);
+      filter: blur(2px);
+      transition:
+        opacity 0.14s ease-out,
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.14s ease-out;
+    }
+
+    .char.painted {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .interaction-hint {
+      position: absolute;
+      z-index: 8;
+      right: 16px;
+      bottom: 14px;
+      background: rgba(10, 26, 18, 0.78);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Panel de controles */
+    .controls-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .phrase-input {
+      flex: 1 1 250px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 700;
+      border: 2px solid #d5e2da;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .phrase-input:focus {
+      border-color: var(--elf-green);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1f7a44, #0f4b27);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(24, 106, 59, 0.34);
+    }
+
+    .btn-3d {
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-3d.active {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #d62828, #9e141b);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #edf3ef;
+      color: #2f4236;
+    }
+
+    .section-divider {
+      padding-top: 10px;
+      border-top: 1px dashed #d6e2da;
+      font-size: 0.84rem;
+      color: #36493d;
+    }
+
+    .preset-chip {
+      background: #eef8f1;
+      border: 1.5px solid #b5dec4;
+      color: #14532d;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      background: var(--elf-green);
+      border-color: var(--elf-green);
+      color: #fff;
+    }
+
+    .chip {
+      background: #f1f5f2;
+      border: 1.5px solid #d1ddd5;
+      color: #2f4236;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.on {
+      background: #133121;
+      border-color: #133121;
+      color: #fde68a;
+    }
+
+    .chip.bg-chip.on {
+      background: var(--elf-green);
+      border-color: var(--elf-green);
+      color: #fff;
+    }
+
+    .voice-select {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 2px solid #d5e2da;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #fff;
+      max-width: 240px;
+    }
+
+    @media (max-width: 700px) {
+      .speech-bubble {
+        left: 50%;
+        top: 5%;
+        right: 3%;
+        min-height: 23%;
+        border-width: 3px;
+        border-radius: 20px;
+      }
+      .interaction-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- ESCENARIO CON RIG DE CAPAS INDEPENDIENTES DEL DUENDE -->
+    <section class="stage" id="stage" data-bg="workshop">
+      <div class="parallax-bg" id="parallaxBg">
+        <div class="workshop-lights"></div>
+        <div class="night-decor">
+          <div class="night-stars"></div>
+          <div class="snow-hills"></div>
+        </div>
+      </div>
+
+      <div class="snow-layer snow-back"></div>
+
+      <!-- RIG JERÁRQUICO 3D (2400x1792) -->
+      <div class="rig-3d-scene" id="rig3dScene">
+        <!-- BONE 1: TORSO -->
+        <div class="bone" id="torsoRig">
+          <div class="z-slice z-torso" id="zTorso">
+            <img src="./layers/01_torso.png" alt="Capa Torso Duende" class="layer-img" id="layerTorso" />
+            <span class="layer-tag" style="left: 50%; top: 76%;">1 · 01_torso.png</span>
+          </div>
+
+          <!-- BONE 2: CABEZA (base ya tiene ojos abiertos) -->
+          <div class="bone" id="headRig">
+            <div class="z-slice z-head" id="zHead">
+              <img src="./layers/02_cabeza_base.png" alt="Capa Cabeza Base Duende" class="layer-img" id="layerHead" />
+              <span class="layer-tag" style="left: 47%; top: 22%;">2 · 02_cabeza_base.png</span>
+            </div>
+
+            <!-- SUBCAPAS FACIALES INDEPENDIENTES (Ojos cerrados / guiño + Bocas) -->
+            <div class="z-slice z-face" id="zFace">
+              <img src="./layers/02a_boca_media.png" alt="Duende boca semiabierta" class="layer-img mouth-layer" id="layerMouthMid" />
+              <img src="./layers/02b_boca_abierta.png" alt="Duende boca abierta" class="layer-img mouth-layer" id="layerMouthOpen" />
+              <img src="./layers/02c_ojos_cerrados.png" alt="Duende parpadeando" class="layer-img eye-layer" id="layerEyesClosed" />
+              <img src="./layers/02d_ojos_guino.png" alt="Duende guiñando" class="layer-img eye-layer" id="layerEyesWink" />
+              <span class="layer-tag" style="left: 46%; top: 41%;">3 · 02a-02d Ojos y Boca</span>
+            </div>
+
+            <!-- BONE 3: CASCABEL DORADO (péndulo-resorte + sonido Web Audio) -->
+            <div class="bone" id="bellRig">
+              <div class="z-slice z-bell" id="zBell">
+                <img src="./layers/03_cascabel.png" alt="Capa Cascabel Dorado" class="layer-img" id="layerBell" />
+                <span class="layer-tag" style="left: 2%; top: 47%;">4 · 03_cascabel.png</span>
+              </div>
+              <div class="hitbox" id="bellHitbox" title="Toca o pasa el cursor sobre el cascabel para hacerlo sonar"></div>
+            </div>
+
+            <div class="hitbox" id="headHitbox" title="Haz clic en la cara del duende para que te guiñe"></div>
+          </div>
+
+          <!-- BONE 4: BRAZO + REGALO -->
+          <div class="bone" id="armRig">
+            <div class="z-slice z-arm" id="zArm">
+              <img src="./layers/04a_brazo_regalo.png" alt="Brazo duende con dedo y regalo" class="layer-img arm-pose active" id="layerArmPoint" />
+              <img src="./layers/04b_brazo_entregando_regalo.png" alt="Brazo duende entregando regalo" class="layer-img arm-pose" id="layerArmOffer" />
+              <div class="gift-sparkle" id="giftSparkle"></div>
+              <div class="finale-particles" id="finaleParticles"></div>
+              <span class="layer-tag" style="left: 16%; top: 62%;">5 · 04a / 04b Brazo + Regalo</span>
+            </div>
+            <div class="hitbox" id="armHitbox" title="Haz clic en el regalo del duende para lanzar destellos"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="snow-layer snow-front"></div>
+
+      <!-- Globo de texto -->
+      <div class="speech-bubble visible" id="speechBubble">
+        <div class="speech-text" id="speechText"></div>
+      </div>
+
+      <div class="interaction-hint" id="interactionHint">
+        🖱️ Mueve el cursor · Toca el cascabel 🔔, la cara o el regalo
+      </div>
+    </section>
+
+    <!-- CONTROLES INTERACTIVOS -->
+    <section class="controls-card">
+      <!-- Fila 1: Frase, Voz y Acciones -->
+      <div class="row">
+        <input
+          type="text"
+          id="phraseInput"
+          class="phrase-input"
+          value="¡Hola! Soy tu duende ayudante y preparé un regalo mágico para ti 🎁✨"
+          placeholder="Escribe la frase del duende..."
+        />
+        <select id="voiceSelect" class="voice-select" title="Voz en español"></select>
+        <button class="btn btn-primary" id="speakStoryBtn" type="button">
+          🧝 Hablar y Entregar Regalo
+        </button>
+        <button class="btn btn-3d" id="explodeLayersBtn" type="button">
+          🧩 Separar Capas (Vista 3D)
+        </button>
+        <button class="btn btn-red" id="toggleOfferBtn" type="button">
+          🎁 Ver Pose Entrega
+        </button>
+        <button class="btn btn-secondary" id="resetPoseBtn" type="button">
+          🔄 Reiniciar
+        </button>
+      </div>
+
+      <!-- Fila 2: Frases rápidas del duende -->
+      <div class="row section-divider">
+        <span style="font-weight: 800;">Frases rápidas:</span>
+        <button class="preset-chip" type="button" data-phrase="¡Hola! Soy tu duende ayudante y preparé un regalo mágico para ti 🎁✨">
+          Duende y regalo mágico
+        </button>
+        <button class="preset-chip" type="button" data-phrase="¡Tilín-tilín! Escucha mi cascabel, ¡Feliz Navidad! 🔔🎄">
+          ¡Tilín-tilín! Feliz Navidad
+        </button>
+        <button class="preset-chip" type="button" data-phrase="¡En el taller trabajamos con mucha alegría para tu sorpresa! ✨">
+          Desde el taller mágico
+        </button>
+      </div>
+
+      <!-- Fila 3: Visibilidad de Capas + Fondos -->
+      <div class="row-between section-divider">
+        <div class="row">
+          <span style="font-weight: 800;">Capas activas:</span>
+          <button class="chip on" type="button" data-toggle-layer="torso">Torso</button>
+          <button class="chip on" type="button" data-toggle-layer="head">Cabeza</button>
+          <button class="chip on" type="button" data-toggle-layer="eyes">Ojos</button>
+          <button class="chip on" type="button" data-toggle-layer="mouth">Boca</button>
+          <button class="chip on" type="button" data-toggle-layer="bell">Cascabel 🔔</button>
+          <button class="chip on" type="button" data-toggle-layer="arm">Brazo + Regalo</button>
+        </div>
+
+        <div class="row">
+          <span style="font-weight: 800;">Fondo:</span>
+          <button class="chip bg-chip on" type="button" data-bg-theme="workshop">🎄 Taller Mágico</button>
+          <button class="chip bg-chip" type="button" data-bg-theme="night">🌌 Bosque Invernal</button>
+          <button class="chip bg-chip" type="button" data-bg-theme="white">⬜ Estudio Blanco</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Elementos del escenario y rig
+    const stage = document.getElementById('stage');
+    const parallaxBg = document.getElementById('parallaxBg');
+    const torsoRig = document.getElementById('torsoRig');
+    const headRig = document.getElementById('headRig');
+    const bellRig = document.getElementById('bellRig');
+    const armRig = document.getElementById('armRig');
+
+    // Capas PNG independientes
+    const zTorso = document.getElementById('zTorso');
+    const zHead = document.getElementById('zHead');
+    const layerEyesClosed = document.getElementById('layerEyesClosed');
+    const layerEyesWink = document.getElementById('layerEyesWink');
+    const layerMouthMid = document.getElementById('layerMouthMid');
+    const layerMouthOpen = document.getElementById('layerMouthOpen');
+    const zBell = document.getElementById('zBell');
+    const zArm = document.getElementById('zArm');
+    const layerArmPoint = document.getElementById('layerArmPoint');
+    const layerArmOffer = document.getElementById('layerArmOffer');
+
+    // Hitboxes y efectos
+    const headHitbox = document.getElementById('headHitbox');
+    const bellHitbox = document.getElementById('bellHitbox');
+    const armHitbox = document.getElementById('armHitbox');
+    const giftSparkle = document.getElementById('giftSparkle');
+    const finaleParticles = document.getElementById('finaleParticles');
+    const speechBubble = document.getElementById('speechBubble');
+    const speechText = document.getElementById('speechText');
+
+    // Controles
+    const phraseInput = document.getElementById('phraseInput');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const speakStoryBtn = document.getElementById('speakStoryBtn');
+    const explodeLayersBtn = document.getElementById('explodeLayersBtn');
+    const toggleOfferBtn = document.getElementById('toggleOfferBtn');
+    const resetPoseBtn = document.getElementById('resetPoseBtn');
+
+    // Precarga de las 9 capas PNG transparentes del duende
+    [
+      './layers/01_torso.png',
+      './layers/02_cabeza_base.png',
+      './layers/02a_boca_media.png',
+      './layers/02b_boca_abierta.png',
+      './layers/02c_ojos_cerrados.png',
+      './layers/02d_ojos_guino.png',
+      './layers/03_cascabel.png',
+      './layers/04a_brazo_regalo.png',
+      './layers/04b_brazo_entregando_regalo.png'
+    ].forEach((src) => {
+      const im = new Image();
+      im.src = src;
+    });
+
+    const layerVis = {
+      torso: true,
+      head: true,
+      eyes: true,
+      mouth: true,
+      bell: true,
+      arm: true
+    };
+
+    // Físicas en 60 FPS (cabeza vivaz, cascabel resorte-péndulo, brazo, parallax)
+    const phys = {
+      targetMouseX: 0,
+      targetMouseY: 0,
+      mouseX: 0,
+      mouseY: 0,
+      headAngle: 0,
+      prevHeadAngle: 0,
+      headTiltBoost: 0,
+      bellAngle: 0,
+      bellVel: 0,
+      armAngle: 0,
+      armVel: 0,
+      armGestureTarget: 0,
+      speechEnergy: 0,
+      giggleBoost: 0,
+      lastTime: performance.now()
+    };
+
+    let isOfferingGift = false;
+    let isWinkingNow = false;
+    let isBlinkingNow = false;
+    let blinkTimeoutId = null;
+    let lastBellChimeMs = 0;
+
+    // Estado de audio y Lip-Sync RMS
+    let audioCtx = null;
+    let silentAnalyser = null;
+    let timeDomainData = null;
+    let smoothedAmplitude = 0;
+    let isMouthCurrentlyOpen = false;
+    let isStoryPlaying = false;
+    let storyTimers = [];
+    let finaleTimers = [];
+    let activeOscillators = [];
+    let spanishVoices = [];
+
+    // =========================================================================
+    // AUDIO WEB: CASCABEL METÁLICO CRISTALINO + ANALYSER SILENCIOSO
+    // =========================================================================
+    function ensureAudioEngine() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        silentAnalyser = audioCtx.createAnalyser();
+        silentAnalyser.fftSize = 1024;
+        silentAnalyser.smoothingTimeConstant = 0.5;
+        timeDomainData = new Float32Array(1024);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBellChime(strength = 1.0) {
+      const nowMs = performance.now();
+      if (nowMs - lastBellChimeMs < 180) return;
+      lastBellChimeMs = nowMs;
+
+      try {
+        ensureAudioEngine();
+        const now = audioCtx.currentTime;
+        const freqs = [1567.98, 2349.32, 3135.96, 4186.01]; // Sol6 / Re7 / Sol7 / Do8 cristalino
+
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f + (Math.random() - 0.5) * 8, now);
+
+          const peak = (0.09 / (idx + 1)) * Math.min(1.2, strength);
+          const dur = 0.42 - idx * 0.06;
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        });
+      } catch (_) {
+        // Ignorar si el navegador aún bloquea audio antes del primer clic
+      }
+    }
+
+    // =========================================================================
+    // EXPRESIONES FACIALES (02_cabeza_base ya trae ojos abiertos)
+    // =========================================================================
+    function setEyeExpression(mode) {
+      // mode: 'open' | 'closed' | 'wink'
+      if (!layerVis.eyes) {
+        layerEyesClosed.classList.remove('active');
+        layerEyesWink.classList.remove('active');
+        return;
+      }
+      layerEyesClosed.classList.toggle('active', mode === 'closed');
+      layerEyesWink.classList.toggle('active', mode === 'wink');
+    }
+
+    function setMouthState(level) {
+      if (!layerVis.mouth) {
+        layerMouthMid.classList.remove('active');
+        layerMouthOpen.classList.remove('active');
+        return;
+      }
+      layerMouthMid.classList.toggle('active', level === 'mid');
+      layerMouthOpen.classList.toggle('active', level === 'open');
+    }
+
+    function setOfferingPose(active) {
+      isOfferingGift = active;
+      layerArmPoint.classList.toggle('active', !active);
+      layerArmOffer.classList.toggle('active', active);
+      giftSparkle.classList.toggle('offering-pos', active);
+      toggleOfferBtn.textContent = active ? '☝️ Volver a Pose Dedo' : '🎁 Ver Pose Entrega';
+      if (active) {
+        phys.armVel -= 26;
+      } else {
+        phys.armVel += 22;
+      }
+    }
+
+    // Parpadeo natural cada 2.8 - 4.8s
+    function scheduleNextBlink() {
+      if (blinkTimeoutId) clearTimeout(blinkTimeoutId);
+      const delay = 2800 + Math.random() * 2000;
+      blinkTimeoutId = setTimeout(() => {
+        if (!isWinkingNow && layerVis.eyes) {
+          isBlinkingNow = true;
+          setEyeExpression('closed');
+          setTimeout(() => {
+            isBlinkingNow = false;
+            if (!isWinkingNow) setEyeExpression('open');
+          }, 140);
+        }
+        scheduleNextBlink();
+      }, delay);
+    }
+    scheduleNextBlink();
+
+    // Partículas festivas esmeralda y dorado alrededor del regalo
+    function spawnGiftParticles(count = 14) {
+      const glyphs = ['✨', '⭐', '🎄', '💚', '💛', '🎁'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'spark-particle';
+        el.textContent = glyphs[i % glyphs.length];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 42 + Math.random() * 78;
+        el.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        el.style.setProperty('--ty', `${(Math.sin(angle) * dist - 12).toFixed(1)}px`);
+        el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 90)}deg`);
+        el.style.setProperty('--dur', `${(0.95 + Math.random() * 0.55).toFixed(2)}s`);
+        el.style.animationDelay = `${i * 20}ms`;
+
+        finaleParticles.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    // =========================================================================
+    // LOOP DE FÍSICAS + LIP-SYNC EN 60 FPS
+    // =========================================================================
+    function animationLoop(now) {
+      const dt = Math.min(0.04, (now - phys.lastTime) / 1000);
+      phys.lastTime = now;
+      const t = now / 1000;
+
+      // 1. RMS Lip-Sync de 3 niveles desde silentAnalyser
+      if (silentAnalyser && isStoryPlaying) {
+        silentAnalyser.getFloatTimeDomainData(timeDomainData);
+        let sumSq = 0;
+        for (let i = 0; i < timeDomainData.length; i++) {
+          const s = timeDomainData[i];
+          sumSq += s * s;
+        }
+        const rms = Math.sqrt(sumSq / timeDomainData.length);
+        const rawPercent = Math.min(100, rms * 290 * 1.6);
+        const smoothing = rawPercent > smoothedAmplitude ? 0.56 : 0.27;
+        smoothedAmplitude = smoothedAmplitude + (rawPercent - smoothedAmplitude) * smoothing;
+
+        if (!isMouthCurrentlyOpen && smoothedAmplitude >= 13) {
+          isMouthCurrentlyOpen = true;
+        } else if (isMouthCurrentlyOpen && smoothedAmplitude < 9) {
+          isMouthCurrentlyOpen = false;
+        }
+
+        if (!isMouthCurrentlyOpen) {
+          setMouthState('closed');
+        } else if (smoothedAmplitude >= 27) {
+          setMouthState('open');
+        } else {
+          setMouthState('mid');
+        }
+        phys.speechEnergy = Math.min(1, smoothedAmplitude / 70);
+      } else {
+        phys.speechEnergy *= 0.86;
+      }
+
+      // 2. Cursor + Parallax de fondo
+      phys.mouseX += (phys.targetMouseX - phys.mouseX) * 0.12;
+      phys.mouseY += (phys.targetMouseY - phys.mouseY) * 0.12;
+      parallaxBg.style.transform = `translate3d(${(-phys.mouseX * 14).toFixed(2)}px, ${(-phys.mouseY * 10).toFixed(2)}px, 0)`;
+
+      // 3. Torso: respiración alegre + rebote al hablar
+      phys.giggleBoost *= 0.9;
+      const breath = Math.sin(t * 2.5);
+      const talkBounce = phys.speechEnergy * 0.013 + phys.giggleBoost * 0.016;
+      const torsoScaleY = 1 + breath * 0.008 + talkBounce;
+      const torsoScaleX = 1 - breath * 0.004 - talkBounce * 0.35;
+      const torsoShiftY = -(phys.speechEnergy * 4.5 + phys.giggleBoost * 5.5);
+      torsoRig.style.transform = `translateY(${torsoShiftY.toFixed(2)}px) scale(${torsoScaleX.toFixed(4)}, ${torsoScaleY.toFixed(4)})`;
+
+      // 4. Cabeza: sigue cursor (±5.5°) + movimiento animado al hablar
+      phys.headTiltBoost *= 0.91;
+      const targetHeadAngle =
+        phys.mouseX * 5.5 +
+        Math.sin(t * 1.6) * 1.1 +
+        Math.sin(t * 10.2) * phys.speechEnergy * 2.8 +
+        phys.headTiltBoost;
+      phys.prevHeadAngle = phys.headAngle;
+      phys.headAngle += (targetHeadAngle - phys.headAngle) * 0.16;
+      const headVel = (phys.headAngle - phys.prevHeadAngle) / Math.max(0.005, dt);
+      const headNodY = phys.mouseY * 6.5 - phys.speechEnergy * 5 + breath * 1.8;
+      const headShiftX = phys.mouseX * 4.5;
+      headRig.style.transform = `translate(${headShiftX.toFixed(2)}px, ${headNodY.toFixed(2)}px) rotate(${phys.headAngle.toFixed(2)}deg)`;
+
+      // 5. Cascabel: péndulo-resorte vivo acoplado al gorro
+      const springK = 58.0;
+      const damping = 5.0;
+      const breeze = Math.sin(t * 3.1) * 20.0;
+      const accelBell = -springK * phys.bellAngle - damping * phys.bellVel - headVel * 2.1 + breeze;
+      phys.bellVel += accelBell * dt;
+      phys.bellAngle = Math.max(-28, Math.min(28, phys.bellAngle + phys.bellVel * dt));
+      bellRig.style.transform = `rotate(${phys.bellAngle.toFixed(2)}deg)`;
+
+      // 6. Brazo + Regalo: resorte elástico + gesto rítmico
+      const armSpringK = 46.0;
+      const armDamping = 6.0;
+      const armTarget =
+        phys.armGestureTarget +
+        Math.sin(t * 2.4 + 0.5) * 1.2 +
+        Math.sin(t * 7.0) * phys.speechEnergy * 3.0 -
+        phys.mouseX * 1.8;
+      const armAccel = armSpringK * (armTarget - phys.armAngle) - armDamping * phys.armVel;
+      phys.armVel += armAccel * dt;
+      phys.armAngle += phys.armVel * dt;
+      phys.armGestureTarget *= 0.95;
+      armRig.style.transform = `rotate(${phys.armAngle.toFixed(2)}deg)`;
+
+      requestAnimationFrame(animationLoop);
+    }
+    requestAnimationFrame(animationLoop);
+
+    // =========================================================================
+    // INTERACCIONES DIRECTAS CON CURSOR / CLICS
+    // =========================================================================
+    stage.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      phys.targetMouseX = Math.max(-1, Math.min(1, nx));
+      phys.targetMouseY = Math.max(-1, Math.min(1, ny));
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      phys.targetMouseX = 0;
+      phys.targetMouseY = 0;
+    });
+
+    bellHitbox.addEventListener('mouseenter', () => {
+      phys.bellVel += (phys.bellVel >= 0 ? 1 : -1) * 165;
+      playBellChime(0.8);
+    });
+
+    bellHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.bellVel += (Math.random() > 0.5 ? 1 : -1) * 280;
+      playBellChime(1.1);
+    });
+
+    headHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.giggleBoost = 1.0;
+      phys.headTiltBoost = -5.2;
+      phys.bellVel += 145;
+      if (!isWinkingNow) {
+        isWinkingNow = true;
+        setEyeExpression('wink');
+        setTimeout(() => {
+          isWinkingNow = false;
+          setEyeExpression('open');
+        }, 650);
+      }
+    });
+
+    armHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.armVel += isOfferingGift ? -70 : 70;
+      giftSparkle.classList.add('active');
+      spawnGiftParticles(14);
+      if (!isOfferingGift && !isStoryPlaying) {
+        setTimeout(() => {
+          if (!isOfferingGift && !isStoryPlaying) {
+            giftSparkle.classList.remove('active');
+          }
+        }, 1200);
+      }
+    });
+
+    // =========================================================================
+    // VOCES EN ESPAÑOL + HISTORIA COMPLETA
+    // =========================================================================
+    function populateSpanishVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      const esVoices = allVoices.filter(v => /^es([-_]|$)/i.test(v.lang));
+      spanishVoices = esVoices.length ? esVoices : allVoices;
+
+      spanishVoices.sort((a, b) => {
+        const score = (v) => {
+          let s = 0;
+          if (/^es/i.test(v.lang)) s += 10;
+          if (/natural|online|google/i.test(v.name)) s += 5;
+          if (/sabina|helena|elena|dalia|laura|pablo|alvaro|jorge/i.test(v.name)) s += 4;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      const prevSelected = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+      spanishVoices.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${v.name.replace(/Microsoft |Online \(Natural\) - /g, '')} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (prevSelected && Number(prevSelected) < spanishVoices.length) {
+        voiceSelect.value = prevSelected;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = populateSpanishVoices;
+    }
+
+    function stopSpeechOnly(cancelSynthesis = true) {
+      storyTimers.forEach(id => clearTimeout(id));
+      storyTimers = [];
+
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+        try { osc.disconnect(); } catch (_) {}
+      });
+      activeOscillators = [];
+
+      if (cancelSynthesis && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      isStoryPlaying = false;
+      smoothedAmplitude = 0;
+      isMouthCurrentlyOpen = false;
+      setMouthState('closed');
+    }
+
+    function resetToInitialPose() {
+      finaleTimers.forEach(id => clearTimeout(id));
+      finaleTimers = [];
+      stopSpeechOnly(true);
+
+      isWinkingNow = false;
+      setOfferingPose(false);
+      setEyeExpression('open');
+      giftSparkle.classList.remove('active');
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+    }
+
+    function buildPhraseStructure(rawText) {
+      speechText.innerHTML = '';
+      const rawTokens = rawText.trim().split(/\s+/).filter(Boolean);
+
+      const words = [];
+      let cleanCursor = 0;
+      const cleanParts = [];
+
+      rawTokens.forEach((token, wordIndex) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+
+        const alphaOnly = token.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+        const isGiftWord = alphaOnly.includes('regalo') || alphaOnly.includes('sorpresa') || token.includes('🎁');
+        const isGreetingWord = alphaOnly.includes('hola') || alphaOnly.includes('tilín') || alphaOnly.includes('tilin');
+        if (isGiftWord) wordSpan.classList.add('gift-word');
+
+        const charSpans = [];
+        Array.from(token).forEach((ch) => {
+          const charSpan = document.createElement('span');
+          charSpan.className = 'char';
+          charSpan.textContent = ch;
+          wordSpan.appendChild(charSpan);
+          charSpans.push({ char: ch, span: charSpan });
+        });
+
+        speechText.appendChild(wordSpan);
+
+        const spokenToken = token.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+        const startCharIdx = cleanCursor;
+        if (spokenToken) {
+          cleanParts.push(spokenToken);
+          cleanCursor += spokenToken.length + 1;
+        }
+
+        words.push({
+          wordIndex,
+          token,
+          spokenToken,
+          startCharIdx,
+          endCharIdx: cleanCursor,
+          wordSpan,
+          charSpans,
+          isGiftWord,
+          isGreetingWord,
+          triggered: false
+        });
+      });
+
+      return { words, cleanSpeechString: cleanParts.join(' ') };
+    }
+
+    function injectWordEnvelopeToSilentAnalyser(spokenWord) {
+      if (!audioCtx || !silentAnalyser || !spokenWord) return;
+
+      const OPEN_VOWEL = /[aeoáéóAEOÁÉÓ]/;
+      const CLOSED_VOWEL = /[iuíúüIUÍÚÜ]/;
+      const VOICED_CONS = /[mnñlrMNÑLR]/;
+
+      let offsetSec = audioCtx.currentTime + 0.01;
+      const chars = Array.from(spokenWord);
+      const stepSec = 0.065;
+
+      chars.forEach((ch, idx) => {
+        let amp = 0;
+        let freq = 180;
+
+        if (OPEN_VOWEL.test(ch)) {
+          amp = 0.36;
+          freq = 185 + ((idx * 19) % 45);
+        } else if (CLOSED_VOWEL.test(ch)) {
+          amp = 0.21;
+          freq = 215 + ((idx * 13) % 30);
+        } else if (VOICED_CONS.test(ch)) {
+          amp = 0.09;
+          freq = 145;
+        }
+
+        if (amp > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, offsetSec);
+
+          gain.gain.setValueAtTime(0.001, offsetSec);
+          gain.gain.linearRampToValueAtTime(amp, offsetSec + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, offsetSec + stepSec * 0.92);
+
+          osc.connect(gain);
+          gain.connect(silentAnalyser);
+
+          osc.start(offsetSec);
+          osc.stop(offsetSec + stepSec);
+          activeOscillators.push(osc);
+        }
+        offsetSec += /[.,!?;:]/.test(ch) ? stepSec * 2.2 : stepSec;
+      });
+    }
+
+    function revealWordInStory(wordObj, allWords) {
+      if (wordObj.triggered) return;
+      wordObj.triggered = true;
+
+      for (let i = 0; i < wordObj.wordIndex; i++) {
+        const prev = allWords[i];
+        prev.triggered = true;
+        prev.wordSpan.classList.remove('speaking-now');
+        prev.wordSpan.classList.add('painted-done');
+        prev.charSpans.forEach(c => c.span.classList.add('painted'));
+      }
+
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+      wordObj.wordSpan.classList.add('speaking-now');
+
+      const isLastWord = wordObj.wordIndex === allWords.length - 1;
+      const alphaWord = wordObj.spokenToken.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+
+      phys.armGestureTarget = wordObj.wordIndex % 2 === 0 ? -4.8 : 3.8;
+
+      if (wordObj.isGreetingWord) {
+        phys.headTiltBoost = -4.2;
+        phys.bellVel += 120;
+        if (alphaWord.includes('cascabel') || alphaWord.includes('tilin') || alphaWord.includes('tilín')) {
+          playBellChime(0.85);
+        }
+        if (!isBlinkingNow && !isWinkingNow) {
+          setEyeExpression('closed');
+          const reopenId = setTimeout(() => {
+            if (!isWinkingNow) setEyeExpression('open');
+          }, 320);
+          storyTimers.push(reopenId);
+        }
+      }
+
+      if (alphaWord.includes('cascabel') || wordObj.token.includes('🔔')) {
+        phys.bellVel += 180;
+        playBellChime(0.95);
+      }
+
+      if (wordObj.isGiftWord || alphaWord === 'tengo' || alphaWord.includes('magico') || alphaWord.includes('mágico')) {
+        giftSparkle.classList.add('active');
+        phys.armVel += 55;
+      }
+
+      if (isLastWord || alphaWord === 'ti') {
+        isWinkingNow = true;
+        setEyeExpression('wink');
+      }
+
+      wordObj.charSpans.forEach((c, idx) => {
+        const tId = setTimeout(() => {
+          c.span.classList.add('painted');
+          if (idx === wordObj.charSpans.length - 1) {
+            wordObj.wordSpan.classList.add('painted-done');
+          }
+        }, idx * 48);
+        storyTimers.push(tId);
+      });
+
+      injectWordEnvelopeToSilentAnalyser(wordObj.spokenToken);
+    }
+
+    function finishWithGiftDelivery(words) {
+      words.forEach(w => {
+        w.wordSpan.classList.remove('speaking-now');
+        w.wordSpan.classList.add('painted-done');
+        w.charSpans.forEach(c => c.span.classList.add('painted'));
+      });
+
+      stopSpeechOnly(false);
+      isWinkingNow = true;
+      setEyeExpression('wink');
+
+      const offerId = setTimeout(() => {
+        isWinkingNow = false;
+        setEyeExpression('open');
+        setOfferingPose(true);
+        giftSparkle.classList.add('active');
+        spawnGiftParticles(16);
+        playBellChime(0.75);
+      }, 650);
+
+      finaleTimers.push(offerId);
+    }
+
+    function playFullStory() {
+      const rawText = phraseInput.value.trim() || '¡Hola! Soy tu duende ayudante y preparé un regalo mágico para ti 🎁✨';
+      const wasSpeaking = 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+
+      resetToInitialPose();
+      ensureAudioEngine();
+
+      setTimeout(() => {
+        startStorySequence(rawText);
+      }, wasSpeaking ? 50 : 0);
+    }
+
+    function startStorySequence(rawText) {
+      const { words, cleanSpeechString } = buildPhraseStructure(rawText);
+      speechBubble.classList.add('visible');
+      isStoryPlaying = true;
+
+      let boundaryEventFired = false;
+      let fallbackWordTimers = [];
+
+      function scheduleFallbackWordSync() {
+        let cursorMs = 70;
+        words.forEach((w) => {
+          const tId = setTimeout(() => {
+            if (!boundaryEventFired && isStoryPlaying) {
+              revealWordInStory(w, words);
+            }
+          }, cursorMs);
+          fallbackWordTimers.push(tId);
+          storyTimers.push(tId);
+
+          const charLen = Math.max(2, w.spokenToken.length);
+          const punctExtra = /[.!?]/.test(w.token) ? 240 : /[,;:]/.test(w.token) ? 140 : 52;
+          cursorMs += charLen * 66 + punctExtra;
+        });
+        return cursorMs;
+      }
+
+      if ('speechSynthesis' in window && cleanSpeechString) {
+        if (!spanishVoices.length) populateSpanishVoices();
+
+        const utterance = new SpeechSynthesisUtterance(cleanSpeechString);
+        const chosenVoice = spanishVoices[Number(voiceSelect.value)] || spanishVoices[0];
+
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+          utterance.lang = chosenVoice.lang;
+        } else {
+          utterance.lang = 'es-ES';
+        }
+        utterance.pitch = 1.12; // Tono alegre y juvenil de duende navideño
+        utterance.rate = 1.0;
+        utterance.volume = 1.0;
+
+        utterance.onstart = () => {
+          scheduleFallbackWordSync();
+        };
+
+        utterance.onboundary = (event) => {
+          if (event.name === 'word' || typeof event.charIndex === 'number') {
+            boundaryEventFired = true;
+            fallbackWordTimers.forEach(id => clearTimeout(id));
+            fallbackWordTimers = [];
+
+            const idx = event.charIndex;
+            const targetWord =
+              words.find(w => idx >= w.startCharIdx && idx < w.endCharIdx) ||
+              words.find(w => !w.triggered);
+
+            if (targetWord) {
+              revealWordInStory(targetWord, words);
+            }
+          }
+        };
+
+        utterance.onend = () => {
+          const endId = setTimeout(() => {
+            finishWithGiftDelivery(words);
+          }, 180);
+          storyTimers.push(endId);
+        };
+
+        utterance.onerror = () => {
+          const totalFallbackMs = scheduleFallbackWordSync();
+          const endId = setTimeout(() => {
+            finishWithGiftDelivery(words);
+          }, totalFallbackMs + 220);
+          storyTimers.push(endId);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } else {
+        const totalFallbackMs = scheduleFallbackWordSync();
+        const endId = setTimeout(() => {
+          finishWithGiftDelivery(words);
+        }, totalFallbackMs + 220);
+        storyTimers.push(endId);
+      }
+    }
+
+    // =========================================================================
+    // CONTROLES UI
+    // =========================================================================
+    explodeLayersBtn.addEventListener('click', () => {
+      const exploded = stage.classList.toggle('exploded');
+      explodeLayersBtn.classList.toggle('active', exploded);
+      explodeLayersBtn.textContent = exploded ? '📐 Cerrar Vista 3D' : '🧩 Separar Capas (Vista 3D)';
+    });
+
+    toggleOfferBtn.addEventListener('click', () => {
+      const next = !isOfferingGift;
+      setOfferingPose(next);
+      if (next) {
+        giftSparkle.classList.add('active');
+        spawnGiftParticles(14);
+        playBellChime(0.8);
+      } else {
+        giftSparkle.classList.remove('active');
+      }
+    });
+
+    speakStoryBtn.addEventListener('click', playFullStory);
+    resetPoseBtn.addEventListener('click', resetToInitialPose);
+
+    phraseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') playFullStory();
+    });
+
+    document.querySelectorAll('.preset-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        phraseInput.value = chip.dataset.phrase;
+        playFullStory();
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.toggleLayer;
+        layerVis[key] = !layerVis[key];
+        btn.classList.toggle('on', layerVis[key]);
+
+        if (key === 'torso') zTorso.classList.toggle('layer-hidden', !layerVis.torso);
+        if (key === 'head') zHead.classList.toggle('layer-hidden', !layerVis.head);
+        if (key === 'bell') zBell.classList.toggle('layer-hidden', !layerVis.bell);
+        if (key === 'arm') zArm.classList.toggle('layer-hidden', !layerVis.arm);
+        if (key === 'eyes') setEyeExpression(isWinkingNow ? 'wink' : 'open');
+        if (key === 'mouth') setMouthState('closed');
+      });
+    });
+
+    document.querySelectorAll('[data-bg-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-bg-theme]').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        stage.dataset.bg = btn.dataset.bgTheme;
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const { words } = buildPhraseStructure(phraseInput.value.trim());
+      speechBubble.classList.add('visible');
+      words.forEach(w => w.charSpans.forEach(c => c.span.classList.add('painted')));
+    });
+  </script>
+</body>
+</html>

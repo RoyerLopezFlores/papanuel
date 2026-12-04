@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papá Noel - Animación Interactiva por Capas Independientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --christmas-red: #c81d25;
+      --christmas-red-dark: #8f1117;
+      --christmas-green: #1f7a3f;
+      --christmas-gold: #f4b942;
+      --ink: #2b1e1e;
+      --bubble-border: #d62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172544 0%, #0d162c 65%, #070b18 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Escenario 4:3 (2400x1792) con soporte de perspectiva 3D para Vista de Capas */
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2400 / 1792;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #0c1830;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.58),
+        0 0 0 5px rgba(244, 185, 66, 0.85);
+      user-select: none;
+      perspective: 1400px;
+      transition: background 0.4s ease;
+    }
+
+    /* Fondos intercambiables + Parallax */
+    .parallax-bg {
+      position: absolute;
+      inset: -4%;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Tema 1: Noche Navideña (muestra bordes transparentes reales) */
+    .stage[data-bg="night"] .parallax-bg {
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255, 245, 200, 0.96) 0%, rgba(255, 232, 165, 0.38) 6.5%, rgba(255, 232, 165, 0) 18%),
+        radial-gradient(ellipse at 65% 18%, rgba(44, 128, 176, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 25% 15%, rgba(62, 168, 125, 0.2) 0%, transparent 50%),
+        linear-gradient(180deg, #0b1630 0%, #152b52 58%, #1d3c68 100%);
+    }
+
+    /* Colinas nevadas y estrellas solo en tema noche */
+    .night-decor {
+      position: absolute;
+      inset: 0;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    .stage:not([data-bg="night"]) .night-decor {
+      opacity: 0;
+    }
+
+    .night-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 12%, #fff 60%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 36% 18%, #ffeaa7 60%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 58% 9%, #fff 60%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 70% 34%, #fff 60%, transparent 100%),
+        radial-gradient(2px 2px at 88% 14%, #ffeaa7 60%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 92% 42%, #fff 60%, transparent 100%),
+        radial-gradient(2px 2px at 49% 28%, #fff 60%, transparent 100%);
+      background-size: 460px 320px;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.55; }
+      to   { opacity: 1; }
+    }
+
+    .snow-hills {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: -4%;
+      height: 30%;
+      background:
+        radial-gradient(ellipse 65% 95% at 22% 105%, #d6e8ff 65%, transparent 66%),
+        radial-gradient(ellipse 75% 110% at 78% 108%, #eaf3ff 65%, transparent 66%);
+    }
+
+    /* Tema 2: Salón Cálido */
+    .stage[data-bg="warm"] .parallax-bg {
+      background:
+        radial-gradient(circle at 35% 55%, rgba(255, 198, 102, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 82% 22%, rgba(255, 224, 150, 0.25) 0%, transparent 45%),
+        linear-gradient(180deg, #5e1116 0%, #8a1920 55%, #46090d 100%);
+    }
+
+    /* Tema 3: Estudio Blanco */
+    .stage[data-bg="white"] {
+      background: #ffffff;
+    }
+
+    .stage[data-bg="white"] .parallax-bg {
+      background: #ffffff;
+    }
+
+    /* Nieve en dos profundidades (detrás y delante del personaje) */
+    .snow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .snow-back {
+      z-index: 1;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 25%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(3px 3px at 44% 60%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 30%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+      background-size: 260px 260px;
+      animation: snowfallBack 16s linear infinite;
+    }
+
+    .snow-front {
+      z-index: 6;
+      background-image:
+        radial-gradient(4px 4px at 22% 18%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+        radial-gradient(5px 5px at 66% 74%, rgba(255, 255, 255, 0.72) 50%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 88% 44%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+      background-size: 360px 360px;
+      animation: snowfallFront 10s linear infinite;
+    }
+
+    .stage[data-bg="white"] .snow-layer {
+      opacity: 0;
+    }
+
+    @keyframes snowfallBack {
+      from { background-position: 0 0; }
+      to   { background-position: 50px 260px; }
+    }
+
+    @keyframes snowfallFront {
+      from { background-position: 0 0; }
+      to   { background-position: 95px 360px; }
+    }
+
+    /* Contenedor 3D del Rig Jerárquico */
+    .rig-3d-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.exploded .rig-3d-scene {
+      transform: translateX(4%) rotateY(-20deg) rotateX(7deg) scale(0.92);
+    }
+
+    .bone {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Envoltorio para separación Z en modo Vista 3D sin alterar los pivotes de rotación */
+    .z-slice {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .stage.exploded .z-torso   { transform: translateZ(0px); }
+    .stage.exploded .z-head    { transform: translateZ(48px); }
+    .stage.exploded .z-face    { transform: translateZ(78px); }
+    .stage.exploded .z-pompon  { transform: translateZ(105px); }
+    .stage.exploded .z-arm     { transform: translateZ(135px); }
+
+    /* Pivotes anatómicos exactos en coordenadas 2400x1792 */
+    #torsoRig { transform-origin: 41% 98%; }
+    #headRig  { transform-origin: 41% 62%; }
+    #pomponRig { transform-origin: 18.92% 43.08%; }
+    #armRig   { transform-origin: 18.5% 78%; }
+
+    .layer-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .layer-hidden {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
+
+    .mouth-layer {
+      opacity: 0;
+      transition: opacity 36ms ease-out;
+    }
+
+    .eye-layer {
+      opacity: 0;
+      transition: opacity 70ms ease-out;
+    }
+
+    .mouth-layer.active,
+    .eye-layer.active {
+      opacity: 1;
+    }
+
+    .arm-pose {
+      opacity: 0;
+      transition: opacity 260ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .arm-pose.active {
+      opacity: 1;
+    }
+
+    /* Etiquetas flotantes en modo Vista 3D de Capas */
+    .layer-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fde68a;
+      border: 1.5px solid rgba(244, 185, 66, 0.85);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .stage.exploded .layer-tag {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Áreas interactivas clicables/arrastrables sobre el personaje */
+    .hitbox {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    #headHitbox {
+      left: 28%;
+      top: 15%;
+      width: 28%;
+      height: 43%;
+    }
+
+    #pomponHitbox {
+      left: 11.5%;
+      top: 37%;
+      width: 13%;
+      height: 19%;
+    }
+
+    #armHitbox {
+      left: 10%;
+      top: 55%;
+      width: 24%;
+      height: 38%;
+      border-radius: 28%;
+    }
+
+    /* Brillo y partículas sobre el regalo */
+    .gift-sparkle {
+      position: absolute;
+      left: 19.5%;
+      top: 61%;
+      width: 13%;
+      height: 18%;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.3s ease, transform 0.35s ease, left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
+      background: radial-gradient(circle, rgba(255, 223, 93, 0.84) 0%, rgba(255, 223, 93, 0) 72%);
+      filter: drop-shadow(0 0 14px rgba(255, 200, 0, 0.95));
+    }
+
+    .gift-sparkle.offering-pos {
+      left: 16%;
+      top: 56%;
+      width: 21%;
+      height: 28%;
+    }
+
+    .gift-sparkle.active {
+      opacity: 1;
+      transform: scale(1.25);
+      animation: pulseGift 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGift {
+      from { transform: scale(1.06) rotate(-4deg); }
+      to   { transform: scale(1.32) rotate(4deg); }
+    }
+
+    .finale-particles {
+      position: absolute;
+      left: 15%;
+      top: 55%;
+      width: 23%;
+      height: 30%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .spark-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+      pointer-events: none;
+      animation: burstParticle var(--dur, 1.25s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstParticle {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot)); }
+    }
+
+    /* Globo de texto */
+    .speech-bubble {
+      position: absolute;
+      z-index: 8;
+      left: 54%;
+      top: 8.5%;
+      right: 4.5%;
+      min-height: 27%;
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
+      border: 4px solid var(--bubble-border);
+      border-radius: 30px;
+      padding: clamp(14px, 2.5vw, 30px);
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.25),
+        inset 0 -4px 0 rgba(244, 185, 66, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      bottom: 24px;
+      width: 0;
+      height: 0;
+      border-top: 16px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-right: 26px solid var(--bubble-border);
+      transform: rotate(-12deg);
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -19px;
+      bottom: 26px;
+      width: 0;
+      height: 0;
+      border-top: 13px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-right: 22px solid #fffcf6;
+      transform: rotate(-12deg);
+    }
+
+    .speech-text {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: clamp(1.05rem, 2.55vw, 2.15rem);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    .word {
+      display: inline-block;
+      margin-right: 0.26em;
+      border-radius: 8px;
+      padding: 0 3px;
+      transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .word.speaking-now {
+      color: var(--christmas-red);
+      background: rgba(244, 185, 66, 0.32);
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .word.gift-word.speaking-now,
+    .word.gift-word.painted-done {
+      color: var(--christmas-green);
+    }
+
+    .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px) scale(0.75);
+      filter: blur(2px);
+      transition:
+        opacity 0.14s ease-out,
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.14s ease-out;
+    }
+
+    .char.painted {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Sugerencia sutil de interactividad en escena */
+    .interaction-hint {
+      position: absolute;
+      z-index: 8;
+      right: 16px;
+      bottom: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .stage[data-bg="white"] .interaction-hint {
+      background: rgba(43, 30, 30, 0.78);
+    }
+
+    /* Panel de controles interactivos */
+    .controls-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .phrase-input {
+      flex: 1 1 240px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 700;
+      border: 2px solid #e3d5d5;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .phrase-input:focus {
+      border-color: var(--christmas-red);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d62828, #9e141b);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(214, 40, 40, 0.32);
+    }
+
+    .btn-3d {
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-3d.active {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #1f7a3f, #14532d);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #f1e9e9;
+      color: #4a3434;
+    }
+
+    .section-divider {
+      padding-top: 10px;
+      border-top: 1px dashed #e6dada;
+      font-size: 0.84rem;
+      color: #4a3434;
+    }
+
+    .chip {
+      background: #f6f0f0;
+      border: 1.5px solid #e0cece;
+      color: #4a3434;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.on {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #fde68a;
+    }
+
+    .chip.bg-chip.on {
+      background: var(--christmas-red);
+      border-color: var(--christmas-red);
+      color: #fff;
+    }
+
+    .voice-select {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 2px solid #e3d5d5;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #fff;
+      max-width: 240px;
+    }
+
+    @media (max-width: 700px) {
+      .speech-bubble {
+        left: 50%;
+        top: 5%;
+        right: 3%;
+        min-height: 23%;
+        border-width: 3px;
+        border-radius: 20px;
+      }
+      .interaction-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- ESCENARIO CON RIG DE CAPAS INDEPENDIENTES -->
+    <section class="stage" id="stage" data-bg="night">
+      <div class="parallax-bg" id="parallaxBg">
+        <div class="night-decor">
+          <div class="night-stars"></div>
+          <div class="snow-hills"></div>
+        </div>
+      </div>
+
+      <div class="snow-layer snow-back"></div>
+
+      <!-- RIG JERÁRQUICO 3D (2400x1792) -->
+      <div class="rig-3d-scene" id="rig3dScene">
+        <!-- BONE 1: TORSO (respiración + rebote al hablar) -->
+        <div class="bone" id="torsoRig">
+          <div class="z-slice z-torso" id="zTorso">
+            <img src="./layers/01_torso.png" alt="Capa Torso" class="layer-img" id="layerTorso" />
+            <span class="layer-tag" style="left: 52%; top: 76%;">1 · 01_torso.png</span>
+          </div>
+
+          <!-- BONE 2: CABEZA (sigue al cursor + cabecea al hablar) -->
+          <div class="bone" id="headRig">
+            <div class="z-slice z-head" id="zHead">
+              <img src="./layers/02_cabeza_base.png" alt="Capa Cabeza Base" class="layer-img" id="layerHead" />
+              <span class="layer-tag" style="left: 48%; top: 22%;">2 · 02_cabeza_base.png</span>
+            </div>
+
+            <!-- SUBCAPAS FACIALES INDEPENDIENTES (Ojos + Boca) -->
+            <div class="z-slice z-face" id="zFace">
+              <img src="./layers/02a_boca_media.png" alt="Boca semiabierta" class="layer-img mouth-layer" id="layerMouthMid" />
+              <img src="./layers/02b_boca_abierta.png" alt="Boca abierta" class="layer-img mouth-layer" id="layerMouthOpen" />
+              <img src="./layers/02c_ojos_abiertos.png" alt="Ojos abiertos" class="layer-img eye-layer active" id="layerEyesOpen" />
+              <img src="./layers/02d_ojos_guino.png" alt="Guiño" class="layer-img eye-layer" id="layerEyesWink" />
+              <span class="layer-tag" style="left: 46%; top: 38%;">3 · 02a-02d Ojos y Boca</span>
+            </div>
+
+            <!-- BONE 3: POMPÓN (física de péndulo-resorte acoplada al gorro) -->
+            <div class="bone" id="pomponRig">
+              <div class="z-slice z-pompon" id="zPompon">
+                <img src="./layers/03_pompon.png" alt="Capa Pompón" class="layer-img" id="layerPompon" />
+                <span class="layer-tag" style="left: 11%; top: 34%;">4 · 03_pompon.png</span>
+              </div>
+              <div class="hitbox" id="pomponHitbox" title="Haz clic o pasa el cursor para mecer el pompón"></div>
+            </div>
+
+            <div class="hitbox" id="headHitbox" title="Haz clic en la cara de Papá Noel para que te guiñe"></div>
+          </div>
+
+          <!-- BONE 4: BRAZO + REGALO (gestos + transición a entrega final) -->
+          <div class="bone" id="armRig">
+            <div class="z-slice z-arm" id="zArm">
+              <img src="./layers/04a_brazo_dedo_regalo.png" alt="Brazo con dedo y regalo" class="layer-img arm-pose active" id="layerArmPoint" />
+              <img src="./layers/04b_brazo_entregando_regalo.png" alt="Brazo entregando regalo" class="layer-img arm-pose" id="layerArmOffer" />
+              <div class="gift-sparkle" id="giftSparkle"></div>
+              <div class="finale-particles" id="finaleParticles"></div>
+              <span class="layer-tag" style="left: 18%; top: 61%;">5 · 04a / 04b Brazo + Regalo</span>
+            </div>
+            <div class="hitbox" id="armHitbox" title="Haz clic en el regalo para impulsarlo y lanzar destellos"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="snow-layer snow-front"></div>
+
+      <!-- Globo de diálogo -->
+      <div class="speech-bubble visible" id="speechBubble">
+        <div class="speech-text" id="speechText"></div>
+      </div>
+
+      <div class="interaction-hint" id="interactionHint">
+        🖱️ Mueve el cursor · Toca el pompón, la cara o el regalo
+      </div>
+    </section>
+
+    <!-- CONTROLES INTERACTIVOS Y DE CAPAS -->
+    <section class="controls-card">
+      <!-- Fila 1: Frase, Voz y Acciones Principales -->
+      <div class="row">
+        <input
+          type="text"
+          id="phraseInput"
+          class="phrase-input"
+          value="¡Hola! Tengo un regalo para ti 🎁"
+          placeholder="Escribe la frase de Papá Noel..."
+        />
+        <select id="voiceSelect" class="voice-select" title="Voz en español"></select>
+        <button class="btn btn-primary" id="speakStoryBtn" type="button">
+          🎅 Hablar y Entregar Regalo
+        </button>
+        <button class="btn btn-3d" id="explodeLayersBtn" type="button">
+          🧩 Separar Capas (Vista 3D)
+        </button>
+        <button class="btn btn-green" id="toggleOfferBtn" type="button">
+          🎁 Ver Pose Entrega
+        </button>
+        <button class="btn btn-secondary" id="resetPoseBtn" type="button">
+          🔄 Reiniciar
+        </button>
+      </div>
+
+      <!-- Fila 2: Visibilidad de Capas + Fondos -->
+      <div class="row-between section-divider">
+        <div class="row">
+          <span style="font-weight: 800;">Capas activas:</span>
+          <button class="chip on" type="button" data-toggle-layer="torso">Torso</button>
+          <button class="chip on" type="button" data-toggle-layer="head">Cabeza</button>
+          <button class="chip on" type="button" data-toggle-layer="eyes">Ojos</button>
+          <button class="chip on" type="button" data-toggle-layer="mouth">Boca</button>
+          <button class="chip on" type="button" data-toggle-layer="pompon">Pompón</button>
+          <button class="chip on" type="button" data-toggle-layer="arm">Brazo + Regalo</button>
+        </div>
+
+        <div class="row">
+          <span style="font-weight: 800;">Fondo:</span>
+          <button class="chip bg-chip on" type="button" data-bg-theme="night">🌌 Noche Navideña</button>
+          <button class="chip bg-chip" type="button" data-bg-theme="warm">🏠 Salón Cálido</button>
+          <button class="chip bg-chip" type="button" data-bg-theme="white">⬜ Estudio Blanco</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Elementos del escenario y huesos
+    const stage = document.getElementById('stage');
+    const parallaxBg = document.getElementById('parallaxBg');
+    const torsoRig = document.getElementById('torsoRig');
+    const headRig = document.getElementById('headRig');
+    const pomponRig = document.getElementById('pomponRig');
+    const armRig = document.getElementById('armRig');
+
+    // Capas PNG independientes
+    const zTorso = document.getElementById('zTorso');
+    const zHead = document.getElementById('zHead');
+    const layerEyesOpen = document.getElementById('layerEyesOpen');
+    const layerEyesWink = document.getElementById('layerEyesWink');
+    const layerMouthMid = document.getElementById('layerMouthMid');
+    const layerMouthOpen = document.getElementById('layerMouthOpen');
+    const zPompon = document.getElementById('zPompon');
+    const zArm = document.getElementById('zArm');
+    const layerArmPoint = document.getElementById('layerArmPoint');
+    const layerArmOffer = document.getElementById('layerArmOffer');
+
+    // Hitboxes y efectos
+    const headHitbox = document.getElementById('headHitbox');
+    const pomponHitbox = document.getElementById('pomponHitbox');
+    const armHitbox = document.getElementById('armHitbox');
+    const giftSparkle = document.getElementById('giftSparkle');
+    const finaleParticles = document.getElementById('finaleParticles');
+    const speechBubble = document.getElementById('speechBubble');
+    const speechText = document.getElementById('speechText');
+
+    // Controles UI
+    const phraseInput = document.getElementById('phraseInput');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const speakStoryBtn = document.getElementById('speakStoryBtn');
+    const explodeLayersBtn = document.getElementById('explodeLayersBtn');
+    const toggleOfferBtn = document.getElementById('toggleOfferBtn');
+    const resetPoseBtn = document.getElementById('resetPoseBtn');
+
+    // Precarga de las 9 capas PNG transparentes
+    [
+      './layers/01_torso.png',
+      './layers/02_cabeza_base.png',
+      './layers/02a_boca_media.png',
+      './layers/02b_boca_abierta.png',
+      './layers/02c_ojos_abiertos.png',
+      './layers/02d_ojos_guino.png',
+      './layers/03_pompon.png',
+      './layers/04a_brazo_dedo_regalo.png',
+      './layers/04b_brazo_entregando_regalo.png'
+    ].forEach((src) => {
+      const im = new Image();
+      im.src = src;
+    });
+
+    // Estado de visibilidad de capas
+    const layerVis = {
+      torso: true,
+      head: true,
+      eyes: true,
+      mouth: true,
+      pompon: true,
+      arm: true
+    };
+
+    // Estado de físicas en 60 FPS (respiración, cabeza, péndulo de pompón, brazo, parallax)
+    const phys = {
+      targetMouseX: 0,
+      targetMouseY: 0,
+      mouseX: 0,
+      mouseY: 0,
+      headAngle: 0,
+      prevHeadAngle: 0,
+      headTiltBoost: 0,
+      pomAngle: 0,
+      pomVel: 0,
+      armAngle: 0,
+      armVel: 0,
+      armGestureTarget: 0,
+      speechEnergy: 0,
+      chuckleBoost: 0,
+      lastTime: performance.now()
+    };
+
+    let isOfferingGift = false;
+    let isWinkingNow = false;
+    let isBlinkingNow = false;
+    let blinkTimeoutId = null;
+
+    // Estado de audio y Lip-Sync RMS
+    let audioCtx = null;
+    let silentAnalyser = null;
+    let timeDomainData = null;
+    let smoothedAmplitude = 0;
+    let isMouthCurrentlyOpen = false;
+    let isStoryPlaying = false;
+    let storyTimers = [];
+    let finaleTimers = [];
+    let activeOscillators = [];
+    let spanishVoices = [];
+
+    // =========================================================================
+    // CONTROL DE EXPRESIONES Y POSE DEL BRAZO
+    // =========================================================================
+    function setEyeExpression(mode) {
+      if (!layerVis.eyes) {
+        layerEyesOpen.classList.remove('active');
+        layerEyesWink.classList.remove('active');
+        return;
+      }
+      layerEyesOpen.classList.toggle('active', mode === 'open');
+      layerEyesWink.classList.toggle('active', mode === 'wink');
+    }
+
+    function setMouthState(level) {
+      if (!layerVis.mouth) {
+        layerMouthMid.classList.remove('active');
+        layerMouthOpen.classList.remove('active');
+        return;
+      }
+      layerMouthMid.classList.toggle('active', level === 'mid');
+      layerMouthOpen.classList.toggle('active', level === 'open');
+    }
+
+    function setOfferingPose(active) {
+      isOfferingGift = active;
+      layerArmPoint.classList.toggle('active', !active);
+      layerArmOffer.classList.toggle('active', active);
+      giftSparkle.classList.toggle('offering-pos', active);
+      toggleOfferBtn.textContent = active ? '☝️ Volver a Pose Dedo' : '🎁 Ver Pose Entrega';
+      if (active) {
+        phys.armVel -= 28; // Impulso elástico al extender el regalo
+      } else {
+        phys.armVel += 22;
+      }
+    }
+
+    // Parpadeo natural automático cada 3.2 - 5.2 s
+    function scheduleNextBlink() {
+      if (blinkTimeoutId) clearTimeout(blinkTimeoutId);
+      const delay = 3200 + Math.random() * 2000;
+      blinkTimeoutId = setTimeout(() => {
+        if (!isWinkingNow && layerVis.eyes) {
+          isBlinkingNow = true;
+          setEyeExpression('closed');
+          setTimeout(() => {
+            isBlinkingNow = false;
+            if (!isWinkingNow) setEyeExpression('open');
+          }, 150);
+        }
+        scheduleNextBlink();
+      }, delay);
+    }
+    scheduleNextBlink();
+
+    // Partículas alrededor del regalo
+    function spawnGiftParticles(count = 12) {
+      const glyphs = ['✨', '⭐', '🎄', '❄️', '💛', '🎁'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'spark-particle';
+        el.textContent = glyphs[i % glyphs.length];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 42 + Math.random() * 78;
+        el.style.setProperty('--tx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        el.style.setProperty('--ty', `${(Math.sin(angle) * dist - 12).toFixed(1)}px`);
+        el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 90)}deg`);
+        el.style.setProperty('--dur', `${(0.95 + Math.random() * 0.55).toFixed(2)}s`);
+        el.style.animationDelay = `${i * 22}ms`;
+
+        finaleParticles.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE FÍSICAS + LIP-SYNC EN 60 FPS (requestAnimationFrame)
+    // =========================================================================
+    function animationLoop(now) {
+      const dt = Math.min(0.04, (now - phys.lastTime) / 1000);
+      phys.lastTime = now;
+      const t = now / 1000;
+
+      // 1. Leer RMS de voz desde el AnalyserNode silencioso si está hablando
+      if (silentAnalyser && isStoryPlaying) {
+        silentAnalyser.getFloatTimeDomainData(timeDomainData);
+        let sumSq = 0;
+        for (let i = 0; i < timeDomainData.length; i++) {
+          const s = timeDomainData[i];
+          sumSq += s * s;
+        }
+        const rms = Math.sqrt(sumSq / timeDomainData.length);
+        const rawPercent = Math.min(100, rms * 290 * 1.6);
+        const smoothing = rawPercent > smoothedAmplitude ? 0.56 : 0.27;
+        smoothedAmplitude = smoothedAmplitude + (rawPercent - smoothedAmplitude) * smoothing;
+
+        if (!isMouthCurrentlyOpen && smoothedAmplitude >= 13) {
+          isMouthCurrentlyOpen = true;
+        } else if (isMouthCurrentlyOpen && smoothedAmplitude < 9) {
+          isMouthCurrentlyOpen = false;
+        }
+
+        if (!isMouthCurrentlyOpen) {
+          setMouthState('closed');
+        } else if (smoothedAmplitude >= 27) {
+          setMouthState('open');
+        } else {
+          setMouthState('mid');
+        }
+        phys.speechEnergy = Math.min(1, smoothedAmplitude / 70);
+      } else {
+        phys.speechEnergy *= 0.86;
+      }
+
+      // 2. Suavizado del cursor + Parallax de fondo
+      phys.mouseX += (phys.targetMouseX - phys.mouseX) * 0.1;
+      phys.mouseY += (phys.targetMouseY - phys.mouseY) * 0.1;
+      parallaxBg.style.transform = `translate3d(${(-phys.mouseX * 14).toFixed(2)}px, ${(-phys.mouseY * 10).toFixed(2)}px, 0)`;
+
+      // 3. Torso: respiración continua suave + impulso al hablar o reír
+      phys.chuckleBoost *= 0.9;
+      const breath = Math.sin(t * 2.1);
+      const talkBounce = phys.speechEnergy * 0.012 + phys.chuckleBoost * 0.014;
+      const torsoScaleY = 1 + breath * 0.008 + talkBounce;
+      const torsoScaleX = 1 - breath * 0.004 - talkBounce * 0.35;
+      const torsoShiftY = -(phys.speechEnergy * 4 + phys.chuckleBoost * 5);
+      torsoRig.style.transform = `translateY(${torsoShiftY.toFixed(2)}px) scale(${torsoScaleX.toFixed(4)}, ${torsoScaleY.toFixed(4)})`;
+
+      // 4. Cabeza: sigue suavemente al ratón (±4.8°) + cabeceo natural al hablar
+      phys.headTiltBoost *= 0.92;
+      const targetHeadAngle =
+        phys.mouseX * 4.8 +
+        Math.sin(t * 1.35) * 0.9 +
+        Math.sin(t * 9.5) * phys.speechEnergy * 2.4 +
+        phys.headTiltBoost;
+      phys.prevHeadAngle = phys.headAngle;
+      phys.headAngle += (targetHeadAngle - phys.headAngle) * 0.14;
+      const headVel = (phys.headAngle - phys.prevHeadAngle) / Math.max(0.005, dt);
+      const headNodY = phys.mouseY * 6 - phys.speechEnergy * 4.5 + breath * 1.6;
+      const headShiftX = phys.mouseX * 4;
+      headRig.style.transform = `translate(${headShiftX.toFixed(2)}px, ${headNodY.toFixed(2)}px) rotate(${phys.headAngle.toFixed(2)}deg)`;
+
+      // 5. Pompón: física de péndulo-resorte acoplada al movimiento de la cabeza + brisa
+      const springK = 52.0;
+      const damping = 5.4;
+      const windTorque = Math.sin(t * 2.8) * 18.0;
+      const accelPom = -springK * phys.pomAngle - damping * phys.pomVel - headVel * 1.9 + windTorque;
+      phys.pomVel += accelPom * dt;
+      phys.pomAngle = Math.max(-24, Math.min(24, phys.pomAngle + phys.pomVel * dt));
+      pomponRig.style.transform = `rotate(${phys.pomAngle.toFixed(2)}deg)`;
+
+      // 6. Brazo + Regalo: resorte elástico + gesto rítmico al hablar
+      const armSpringK = 44.0;
+      const armDamping = 6.2;
+      const armTarget =
+        phys.armGestureTarget +
+        Math.sin(t * 2.2 + 0.6) * 1.1 +
+        Math.sin(t * 6.5) * phys.speechEnergy * 2.8 -
+        phys.mouseX * 1.6;
+      const armAccel = armSpringK * (armTarget - phys.armAngle) - armDamping * phys.armVel;
+      phys.armVel += armAccel * dt;
+      phys.armAngle += phys.armVel * dt;
+      phys.armGestureTarget *= 0.95;
+      armRig.style.transform = `rotate(${phys.armAngle.toFixed(2)}deg)`;
+
+      requestAnimationFrame(animationLoop);
+    }
+    requestAnimationFrame(animationLoop);
+
+    // =========================================================================
+    // INTERACCIONES DIRECTAS CON EL MOUSE / TOQUE SOBRE CADA CAPA
+    // =========================================================================
+    stage.addEventListener('mousemove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      phys.targetMouseX = Math.max(-1, Math.min(1, nx));
+      phys.targetMouseY = Math.max(-1, Math.min(1, ny));
+    });
+
+    stage.addEventListener('mouseleave', () => {
+      phys.targetMouseX = 0;
+      phys.targetMouseY = 0;
+    });
+
+    pomponHitbox.addEventListener('mouseenter', () => {
+      phys.pomVel += (phys.pomVel >= 0 ? 1 : -1) * 135;
+    });
+
+    pomponHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.pomVel += (Math.random() > 0.5 ? 1 : -1) * 240;
+    });
+
+    headHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.chuckleBoost = 1.0;
+      phys.headTiltBoost = -4.5;
+      phys.pomVel += 120;
+      if (!isWinkingNow) {
+        isWinkingNow = true;
+        setEyeExpression('wink');
+        setTimeout(() => {
+          isWinkingNow = false;
+          setEyeExpression('open');
+        }, 650);
+      }
+    });
+
+    armHitbox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      phys.armVel += isOfferingGift ? -75 : 75;
+      giftSparkle.classList.add('active');
+      spawnGiftParticles(12);
+      if (!isOfferingGift && !isStoryPlaying) {
+        setTimeout(() => {
+          if (!isOfferingGift && !isStoryPlaying) {
+            giftSparkle.classList.remove('active');
+          }
+        }, 1200);
+      }
+    });
+
+    // =========================================================================
+    // VOCES EN ESPAÑOL + MOTOR SILENCIOSO + NARRACIÓN COMPLETA
+    // =========================================================================
+    function populateSpanishVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      const esVoices = allVoices.filter(v => /^es([-_]|$)/i.test(v.lang));
+      spanishVoices = esVoices.length ? esVoices : allVoices;
+
+      spanishVoices.sort((a, b) => {
+        const score = (v) => {
+          let s = 0;
+          if (/^es/i.test(v.lang)) s += 10;
+          if (/alvaro|jorge|alonso|tomas|gonzalo|emilio|pablo|raul|dario|rodrigo/i.test(v.name)) s += 8;
+          if (/natural|online|google/i.test(v.name)) s += 4;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      const prevSelected = voiceSelect.value;
+      voiceSelect.innerHTML = '';
+      spanishVoices.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${v.name.replace(/Microsoft |Online \(Natural\) - /g, '')} (${v.lang})`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (prevSelected && Number(prevSelected) < spanishVoices.length) {
+        voiceSelect.value = prevSelected;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = populateSpanishVoices;
+    }
+
+    function ensureSilentAudioEngine() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        silentAnalyser = audioCtx.createAnalyser();
+        silentAnalyser.fftSize = 1024;
+        silentAnalyser.smoothingTimeConstant = 0.5;
+        timeDomainData = new Float32Array(1024);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function stopSpeechOnly(cancelSynthesis = true) {
+      storyTimers.forEach(id => clearTimeout(id));
+      storyTimers = [];
+
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+        try { osc.disconnect(); } catch (_) {}
+      });
+      activeOscillators = [];
+
+      if (cancelSynthesis && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      isStoryPlaying = false;
+      smoothedAmplitude = 0;
+      isMouthCurrentlyOpen = false;
+      setMouthState('closed');
+    }
+
+    function resetToFingerPose() {
+      finaleTimers.forEach(id => clearTimeout(id));
+      finaleTimers = [];
+      stopSpeechOnly(true);
+
+      isWinkingNow = false;
+      setOfferingPose(false);
+      setEyeExpression('open');
+      giftSparkle.classList.remove('active');
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+    }
+
+    function buildPhraseStructure(rawText) {
+      speechText.innerHTML = '';
+      const rawTokens = rawText.trim().split(/\s+/).filter(Boolean);
+
+      const words = [];
+      let cleanCursor = 0;
+      const cleanParts = [];
+
+      rawTokens.forEach((token, wordIndex) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word';
+
+        const alphaOnly = token.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+        const isGiftWord = alphaOnly.includes('regalo') || alphaOnly.includes('sorpresa') || token.includes('🎁');
+        const isGreetingWord = alphaOnly.includes('hola') || alphaOnly === 'jo';
+        if (isGiftWord) wordSpan.classList.add('gift-word');
+
+        const charSpans = [];
+        Array.from(token).forEach((ch) => {
+          const charSpan = document.createElement('span');
+          charSpan.className = 'char';
+          charSpan.textContent = ch;
+          wordSpan.appendChild(charSpan);
+          charSpans.push({ char: ch, span: charSpan });
+        });
+
+        speechText.appendChild(wordSpan);
+
+        const spokenToken = token.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+        const startCharIdx = cleanCursor;
+        if (spokenToken) {
+          cleanParts.push(spokenToken);
+          cleanCursor += spokenToken.length + 1;
+        }
+
+        words.push({
+          wordIndex,
+          token,
+          spokenToken,
+          startCharIdx,
+          endCharIdx: cleanCursor,
+          wordSpan,
+          charSpans,
+          isGiftWord,
+          isGreetingWord,
+          triggered: false
+        });
+      });
+
+      return { words, cleanSpeechString: cleanParts.join(' ') };
+    }
+
+    function injectWordEnvelopeToSilentAnalyser(spokenWord) {
+      if (!audioCtx || !silentAnalyser || !spokenWord) return;
+
+      const OPEN_VOWEL = /[aeoáéóAEOÁÉÓ]/;
+      const CLOSED_VOWEL = /[iuíúüIUÍÚÜ]/;
+      const VOICED_CONS = /[mnñlrMNÑLR]/;
+
+      let offsetSec = audioCtx.currentTime + 0.01;
+      const chars = Array.from(spokenWord);
+      const stepSec = 0.068;
+
+      chars.forEach((ch, idx) => {
+        let amp = 0;
+        let freq = 140;
+
+        if (OPEN_VOWEL.test(ch)) {
+          amp = 0.36;
+          freq = 135 + ((idx * 19) % 40);
+        } else if (CLOSED_VOWEL.test(ch)) {
+          amp = 0.21;
+          freq = 165 + ((idx * 13) % 30);
+        } else if (VOICED_CONS.test(ch)) {
+          amp = 0.09;
+          freq = 115;
+        }
+
+        if (amp > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, offsetSec);
+
+          gain.gain.setValueAtTime(0.001, offsetSec);
+          gain.gain.linearRampToValueAtTime(amp, offsetSec + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, offsetSec + stepSec * 0.92);
+
+          osc.connect(gain);
+          gain.connect(silentAnalyser);
+
+          osc.start(offsetSec);
+          osc.stop(offsetSec + stepSec);
+          activeOscillators.push(osc);
+        }
+        offsetSec += /[.,!?;:]/.test(ch) ? stepSec * 2.2 : stepSec;
+      });
+    }
+
+    function revealWordInStory(wordObj, allWords) {
+      if (wordObj.triggered) return;
+      wordObj.triggered = true;
+
+      for (let i = 0; i < wordObj.wordIndex; i++) {
+        const prev = allWords[i];
+        prev.triggered = true;
+        prev.wordSpan.classList.remove('speaking-now');
+        prev.wordSpan.classList.add('painted-done');
+        prev.charSpans.forEach(c => c.span.classList.add('painted'));
+      }
+
+      document.querySelectorAll('.word.speaking-now').forEach(w => w.classList.remove('speaking-now'));
+      wordObj.wordSpan.classList.add('speaking-now');
+
+      const isLastWord = wordObj.wordIndex === allWords.length - 1;
+      const alphaWord = wordObj.spokenToken.toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+
+      // Gestos físicos acoplados al habla
+      phys.armGestureTarget = wordObj.wordIndex % 2 === 0 ? -4.5 : 3.5;
+
+      if (wordObj.isGreetingWord) {
+        phys.headTiltBoost = -3.8;
+        phys.pomVel += 95;
+        if (!isBlinkingNow && !isWinkingNow) {
+          setEyeExpression('closed');
+          const reopenId = setTimeout(() => {
+            if (!isWinkingNow) setEyeExpression('open');
+          }, 340);
+          storyTimers.push(reopenId);
+        }
+      }
+
+      if (wordObj.isGiftWord || alphaWord === 'tengo') {
+        giftSparkle.classList.add('active');
+        phys.armVel += 55;
+      }
+
+      if (isLastWord || alphaWord === 'ti') {
+        isWinkingNow = true;
+        setEyeExpression('wink');
+      }
+
+      wordObj.charSpans.forEach((c, idx) => {
+        const tId = setTimeout(() => {
+          c.span.classList.add('painted');
+          if (idx === wordObj.charSpans.length - 1) {
+            wordObj.wordSpan.classList.add('painted-done');
+          }
+        }, idx * 50);
+        storyTimers.push(tId);
+      });
+
+      injectWordEnvelopeToSilentAnalyser(wordObj.spokenToken);
+    }
+
+    function finishWithGiftDelivery(words) {
+      words.forEach(w => {
+        w.wordSpan.classList.remove('speaking-now');
+        w.wordSpan.classList.add('painted-done');
+        w.charSpans.forEach(c => c.span.classList.add('painted'));
+      });
+
+      stopSpeechOnly(false);
+      isWinkingNow = true;
+      setEyeExpression('wink');
+
+      const offerId = setTimeout(() => {
+        isWinkingNow = false;
+        setEyeExpression('open');
+        setOfferingPose(true);
+        giftSparkle.classList.add('active');
+        spawnGiftParticles(16);
+      }, 650);
+
+      finaleTimers.push(offerId);
+    }
+
+    function playFullStory() {
+      const rawText = phraseInput.value.trim() || '¡Hola! Tengo un regalo para ti 🎁';
+      const wasSpeaking = 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+
+      resetToFingerPose();
+      ensureSilentAudioEngine();
+
+      setTimeout(() => {
+        startStorySequence(rawText);
+      }, wasSpeaking ? 50 : 0);
+    }
+
+    function startStorySequence(rawText) {
+      const { words, cleanSpeechString } = buildPhraseStructure(rawText);
+      speechBubble.classList.add('visible');
+      isStoryPlaying = true;
+
+      let boundaryEventFired = false;
+      let fallbackWordTimers = [];
+
+      function scheduleFallbackWordSync() {
+        let cursorMs = 70;
+        words.forEach((w) => {
+          const tId = setTimeout(() => {
+            if (!boundaryEventFired && isStoryPlaying) {
+              revealWordInStory(w, words);
+            }
+          }, cursorMs);
+          fallbackWordTimers.push(tId);
+          storyTimers.push(tId);
+
+          const charLen = Math.max(2, w.spokenToken.length);
+          const punctExtra = /[.!?]/.test(w.token) ? 250 : /[,;:]/.test(w.token) ? 150 : 55;
+          cursorMs += charLen * 68 + punctExtra;
+        });
+        return cursorMs;
+      }
+
+      if ('speechSynthesis' in window && cleanSpeechString) {
+        if (!spanishVoices.length) populateSpanishVoices();
+
+        const utterance = new SpeechSynthesisUtterance(cleanSpeechString);
+        const chosenVoice = spanishVoices[Number(voiceSelect.value)] || spanishVoices[0];
+
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+          utterance.lang = chosenVoice.lang;
+          const isMale = /alvaro|jorge|alonso|tomas|gonzalo|emilio|pablo|raul|dario|rodrigo/i.test(chosenVoice.name);
+          utterance.pitch = isMale ? 0.92 : 0.88;
+        } else {
+          utterance.lang = 'es-ES';
+          utterance.pitch = 0.9;
+        }
+        utterance.rate = 0.95;
+        utterance.volume = 1.0;
+
+        utterance.onstart = () => {
+          scheduleFallbackWordSync();
+        };
+
+        utterance.onboundary = (event) => {
+          if (event.name === 'word' || typeof event.charIndex === 'number') {
+            boundaryEventFired = true;
+            fallbackWordTimers.forEach(id => clearTimeout(id));
+            fallbackWordTimers = [];
+
+            const idx = event.charIndex;
+            const targetWord =
+              words.find(w => idx >= w.startCharIdx && idx < w.endCharIdx) ||
+              words.find(w => !w.triggered);
+
+            if (targetWord) {
+              revealWordInStory(targetWord, words);
+            }
+          }
+        };
+
+        utterance.onend = () => {
+          const endId = setTimeout(() => {
+            finishWithGiftDelivery(words);
+          }, 180);
+          storyTimers.push(endId);
+        };
+
+        utterance.onerror = () => {
+          const totalFallbackMs = scheduleFallbackWordSync();
+          const endId = setTimeout(() => {
+            finishWithGiftDelivery(words);
+          }, totalFallbackMs + 220);
+          storyTimers.push(endId);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } else {
+        const totalFallbackMs = scheduleFallbackWordSync();
+        const endId = setTimeout(() => {
+          finishWithGiftDelivery(words);
+        }, totalFallbackMs + 220);
+        storyTimers.push(endId);
+      }
+    }
+
+    // =========================================================================
+    // CONTROLES DE CAPAS, VISTA 3D Y FONDOS
+    // =========================================================================
+    explodeLayersBtn.addEventListener('click', () => {
+      const exploded = stage.classList.toggle('exploded');
+      explodeLayersBtn.classList.toggle('active', exploded);
+      explodeLayersBtn.textContent = exploded ? '📐 Cerrar Vista 3D' : '🧩 Separar Capas (Vista 3D)';
+    });
+
+    toggleOfferBtn.addEventListener('click', () => {
+      const next = !isOfferingGift;
+      setOfferingPose(next);
+      if (next) {
+        giftSparkle.classList.add('active');
+        spawnGiftParticles(14);
+      } else {
+        giftSparkle.classList.remove('active');
+      }
+    });
+
+    speakStoryBtn.addEventListener('click', playFullStory);
+    resetPoseBtn.addEventListener('click', resetToFingerPose);
+
+    phraseInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') playFullStory();
+    });
+
+    document.querySelectorAll('[data-toggle-layer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.toggleLayer;
+        layerVis[key] = !layerVis[key];
+        btn.classList.toggle('on', layerVis[key]);
+
+        if (key === 'torso') zTorso.classList.toggle('layer-hidden', !layerVis.torso);
+        if (key === 'head') zHead.classList.toggle('layer-hidden', !layerVis.head);
+        if (key === 'pompon') zPompon.classList.toggle('layer-hidden', !layerVis.pompon);
+        if (key === 'arm') zArm.classList.toggle('layer-hidden', !layerVis.arm);
+        if (key === 'eyes') setEyeExpression(isWinkingNow ? 'wink' : 'open');
+        if (key === 'mouth') setMouthState('closed');
+      });
+    });
+
+    document.querySelectorAll('[data-bg-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-bg-theme]').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        stage.dataset.bg = btn.dataset.bgTheme;
+      });
+    });
+
+    // Pintar la frase inicial en el globo al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      const { words } = buildPhraseStructure(phraseInput.value.trim());
+      speechBubble.classList.add('visible');
+      words.forEach(w => w.charSpans.forEach(c => c.span.classList.add('painted')));
+    });
+  </script>
+</body>
+</html>
