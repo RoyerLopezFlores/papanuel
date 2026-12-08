@@ -498,6 +498,25 @@
       max-width: 260px;
     }
 
+    .letter-link {
+      align-self: center;
+      color: #fff3d4;
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 12px 18px;
+    }
+
+    .letter-link:hover {
+      text-decoration: underline;
+    }
+
+    .letter-link:focus-visible {
+      outline: 2px solid #fff3d4;
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
     @media (max-width: 680px) {
       .speech-bubble {
         left: 49%;
@@ -509,6 +528,13 @@
       }
       .story-bar-main {
         justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow-bg,
+      .start-overlay-btn {
+        animation: none;
       }
     }
   </style>
@@ -612,6 +638,8 @@
         </button>
       </div>
     </section>
+
+    <a class="letter-link" href="../carta/index.html">Una carta especial para ti →</a>
   </main>
 
   <script>

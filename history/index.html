@@ -161,6 +161,18 @@
       border: 0;
     }
 
+    .letter-link {
+      display: block;
+      width: fit-content;
+      margin: 20px auto;
+      padding: 12px 18px;
+      color: #fff3d4;
+      font: 700 14px/1.4 Arial, sans-serif;
+      text-decoration: none;
+    }
+    .letter-link:hover { text-decoration: underline; }
+    .letter-link:focus-visible { outline: 3px solid #fff3bd; outline-offset: 4px; }
+
     @media (max-width: 600px) {
       body { align-items: start; padding: 24px 12px; }
       .heading { align-items: center; margin: 0 4px 16px; }
@@ -202,6 +214,8 @@
       </div>
     </section>
     <p class="audio-status" id="audio-status" role="status"></p>
+
+    <a class="letter-link" href="../carta/index.html">Una carta especial para ti →</a>
   </main>
 
   <script>

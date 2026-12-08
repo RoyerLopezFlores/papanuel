@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191210">
+  <title>Para ti, con amor | Carta de Navidad</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      background: radial-gradient(ellipse at top, #4a2820, #211613 46%, #110d0c);
+      color: #513d38;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .christmas-letter {
+      position: relative;
+      width: min(100%, 980px);
+      margin: 0 auto;
+      padding: clamp(30px, 7vw, 78px);
+      border: 1px solid #e8d0a6;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fffdf7, #f8eedc);
+      box-shadow: 0 24px 60px #0006;
+    }
+    .christmas-letter::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid #b0824959;
+      pointer-events: none;
+    }
+    .letter-header, .letter-footer { text-align: center; }
+    .letter-eyebrow, .letter-number {
+      color: #a13835;
+      font: 800 12px/1.4 Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .letter-ornament {
+      display: block;
+      margin: 14px 0;
+      color: #b98c50;
+      font-size: 19px;
+      letter-spacing: .45em;
+    }
+    .letter-header h1 {
+      margin: 0;
+      color: #792d30;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: normal;
+      line-height: 1.1;
+    }
+    .letter-intro {
+      max-width: 540px;
+      margin: 18px auto 0;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-style: italic;
+      line-height: 1.7;
+    }
+    .letter-stories {
+      margin-top: clamp(36px, 6vw, 64px);
+      border-top: 1px solid #e5d5bf;
+    }
+    .letter-story {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(24px, 5vw, 54px);
+      padding: clamp(32px, 5vw, 48px) 0;
+      border-bottom: 1px solid #e5d5bf;
+    }
+    .letter-story:nth-child(even) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    }
+    .letter-story:nth-child(even) .letter-photo { order: 2; transform: rotate(2deg); }
+    .letter-photo {
+      margin: 0;
+      padding: 8px;
+      border: 1px solid #eadbc6;
+      background: #fff;
+      box-shadow: 0 8px 20px #5431251f;
+      transform: rotate(-2deg);
+    }
+    .letter-photo img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .letter-story h2 {
+      margin: 12px 0;
+      color: #315a46;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: normal;
+      line-height: 1.2;
+    }
+    .letter-story p, .letter-footer p {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+    .letter-footer { padding-top: 38px; }
+    .letter-footer .letter-signature {
+      margin-top: 8px;
+      color: #9c3739;
+      font-size: 1.35rem;
+      font-style: italic;
+    }
+    @media (max-width: 600px) {
+      body { padding: 24px 12px; }
+      .letter-story, .letter-story:nth-child(even) { grid-template-columns: 1fr; }
+      .letter-story:nth-child(even) .letter-photo { order: 0; }
+      .letter-photo { max-width: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="christmas-letter">
+    <header class="letter-header">
+      <p class="letter-eyebrow">Una pequeña historia de Navidad</p>
+      <span class="letter-ornament" aria-hidden="true">✦ ♥ ✦</span>
+      <h1>Para ti, con amor</h1>
+      <p class="letter-intro">Entre luces, sueños y un poquito de magia, hay algo que quiero contarte esta Navidad.</p>
+    </header>
+
+    <div class="letter-stories">
+      <section class="letter-story">
+        <figure class="letter-photo">
+          <img src="../history/papanuel_oculto.jpg" alt="Papá Noel guarda una sorpresa" loading="lazy">
+        </figure>
+        <div>
+          <span class="letter-number">01 · Un recuerdo</span>
+          <h2>La magia de encontrarte</h2>
+          <p>Hay personas que convierten los días más sencillos en recuerdos especiales. Desde que estás en mi vida, cada momento tiene un brillo diferente, como las luces que anuncian la Navidad.</p>
+        </div>
+      </section>
+
+      <section class="letter-story">
+        <figure class="letter-photo">
+          <img src="../history/papanuel_mostrando.jpg" alt="Papá Noel muestra un regalo" loading="lazy">
+        </figure>
+        <div>
+          <span class="letter-number">02 · Un deseo</span>
+          <h2>Mi lugar favorito</h2>
+          <p>Esta Navidad deseo seguir compartiendo contigo las pequeñas cosas: las risas inesperadas, los abrazos largos y esos instantes que, sin hacer ruido, se quedan para siempre en el corazón.</p>
+        </div>
+      </section>
+
+      <section class="letter-story">
+        <figure class="letter-photo">
+          <img src="../history/papanuel_mostrando.jpg" alt="Papá Noel ofrece un regalo de Navidad" loading="lazy">
+        </figure>
+        <div>
+          <span class="letter-number">03 · Un regalo</span>
+          <h2>Lo mejor de esta Navidad</h2>
+          <p>Entre todos los regalos que podría imaginar, el más bonito es tenerte cerca. Gracias por llenar mi mundo de cariño y por hacer que cada día se sienta un poquito más especial.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="letter-footer">
+      <span class="letter-ornament" aria-hidden="true">✦ ♥ ✦</span>
+      <p>Que esta Navidad nos regale muchos momentos más.</p>
+      <p class="letter-signature">Con todo mi amor ♥</p>
+    </footer>
+  </main>
+</body>
+</html>
