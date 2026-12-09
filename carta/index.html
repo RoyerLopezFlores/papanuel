@@ -8,21 +8,85 @@
   <style>
     * { box-sizing: border-box; }
     body {
+      --backdrop: radial-gradient(ellipse at top, #4a2820, #211613 46%, #110d0c);
+      --paper: linear-gradient(135deg, #fffdf7, #f8eedc);
+      --paper-border: #e8d0a6;
+      --ink: #513d38;
+      --accent: #a13835;
+      --title: #792d30;
+      --heading: #315a46;
+      --ornament: #b98c50;
+      --rule: #e5d5bf;
+      --ruled: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(130, 92, 64, .13) 31px 32px);
       min-height: 100vh;
       margin: 0;
       padding: 32px 20px;
-      background: radial-gradient(ellipse at top, #4a2820, #211613 46%, #110d0c);
-      color: #513d38;
+      background: var(--backdrop);
+      color: var(--ink);
       font-family: Georgia, "Times New Roman", serif;
+    }
+    .letter-picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: min(100%, 980px);
+      margin: 0 auto 20px;
+      color: #fff3d4;
+      font: 700 14px/1.4 Arial, sans-serif;
+    }
+    .letter-picker[hidden] { display: none; }
+    .picker-field {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .letter-picker select {
+      max-width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d5ab70;
+      border-radius: 8px;
+      background: #fffaf0;
+      color: #513d38;
+      font: inherit;
+    }
+    .letter-picker select:focus-visible { outline: 3px solid #fff3bd; outline-offset: 3px; }
+    .story-link {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 20px;
+      padding: 10px 18px;
+      border: 1px solid #d5ab70;
+      border-radius: 999px;
+      background: #2b201b;
+      color: #fff3d4;
+      font: 700 14px/1.4 Arial, sans-serif;
+      text-decoration: none;
+    }
+    .story-link:hover { background: #443026; }
+    .story-link:focus-visible { outline: 3px solid #fff3bd; outline-offset: 3px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
     .christmas-letter {
       position: relative;
       width: min(100%, 980px);
       margin: 0 auto;
       padding: clamp(30px, 7vw, 78px);
-      border: 1px solid #e8d0a6;
+      border: 1px solid var(--paper-border);
       border-radius: 6px;
-      background: linear-gradient(135deg, #fffdf7, #f8eedc);
+      background-image: var(--ruled), radial-gradient(ellipse at center, transparent 45%, rgba(128, 88, 52, .09)), var(--paper);
       box-shadow: 0 24px 60px #0006;
     }
     .christmas-letter::before {
@@ -32,9 +96,16 @@
       border: 1px solid #b0824959;
       pointer-events: none;
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .christmas-letter { animation: unfold-letter 650ms ease-out both; transform-origin: top center; }
+      @keyframes unfold-letter {
+        from { opacity: 0; transform: translateY(18px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+    }
     .letter-header, .letter-footer { text-align: center; }
     .letter-eyebrow, .letter-number {
-      color: #a13835;
+      color: var(--accent);
       font: 800 12px/1.4 Arial, sans-serif;
       letter-spacing: .2em;
       text-transform: uppercase;
@@ -42,13 +113,13 @@
     .letter-ornament {
       display: block;
       margin: 14px 0;
-      color: #b98c50;
+      color: var(--ornament);
       font-size: 19px;
       letter-spacing: .45em;
     }
     .letter-header h1 {
       margin: 0;
-      color: #792d30;
+      color: var(--title);
       font-size: clamp(2.2rem, 6vw, 4rem);
       font-weight: normal;
       line-height: 1.1;
@@ -62,7 +133,7 @@
     }
     .letter-stories {
       margin-top: clamp(36px, 6vw, 64px);
-      border-top: 1px solid #e5d5bf;
+      border-top: 1px solid var(--rule);
     }
     .letter-story {
       display: grid;
@@ -70,7 +141,7 @@
       align-items: center;
       gap: clamp(24px, 5vw, 54px);
       padding: clamp(32px, 5vw, 48px) 0;
-      border-bottom: 1px solid #e5d5bf;
+      border-bottom: 1px solid var(--rule);
     }
     .letter-story:nth-child(even) {
       grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
@@ -92,7 +163,7 @@
     }
     .letter-story h2 {
       margin: 12px 0;
-      color: #315a46;
+      color: var(--heading);
       font-size: clamp(1.5rem, 3vw, 2rem);
       font-weight: normal;
       line-height: 1.2;
@@ -105,9 +176,251 @@
     .letter-footer { padding-top: 38px; }
     .letter-footer .letter-signature {
       margin-top: 8px;
-      color: #9c3739;
+      color: var(--accent);
       font-size: 1.35rem;
       font-style: italic;
+    }
+
+    body[data-theme="hombre"] {
+      --backdrop: radial-gradient(ellipse at top, #315c52, #102d28 70%);
+      --paper: linear-gradient(135deg, #f8f6ea, #e6ebdf);
+      --paper-border: #98ae98;
+      --ink: #263d36;
+      --accent: #8c4a32;
+      --title: #173d32;
+      --heading: #254c40;
+      --ornament: #a0753c;
+      --rule: #bccdba;
+    }
+    body[data-theme="hombre"] .christmas-letter { border-radius: 2px; border-top: 10px solid #315c49; }
+    body[data-theme="hombre"] .letter-header { text-align: left; }
+    body[data-theme="hombre"] .letter-intro { margin-left: 0; }
+    body[data-theme="hombre"] .letter-photo,
+    body[data-theme="hombre"] .letter-story:nth-child(even) .letter-photo {
+      padding: 5px;
+      transform: none;
+      border: 1px solid #809a82;
+    }
+
+    body[data-theme="mujer"] {
+      --backdrop: radial-gradient(ellipse at top, #873c4b, #38121f 75%);
+      --paper: linear-gradient(145deg, #fff8f6, #f8e5e3);
+      --paper-border: #d7a9a4;
+      --ink: #56383d;
+      --accent: #973d50;
+      --title: #7d2942;
+      --heading: #843d50;
+      --ornament: #b07858;
+      --rule: #e4c6c3;
+    }
+    body[data-theme="mujer"] .christmas-letter { border-radius: 120px 120px 8px 8px; }
+    body[data-theme="mujer"] .christmas-letter::before { border-radius: 110px 110px 0 0; }
+    body[data-theme="mujer"] .letter-header { padding: 20px 10px; }
+    body[data-theme="mujer"] .letter-photo { border-radius: 50% 50% 8px 8px; overflow: hidden; }
+    body[data-theme="mujer"] .letter-photo img { border-radius: 50% 50% 4px 4px; }
+
+    body[data-theme="nino"] {
+      --backdrop: radial-gradient(ellipse at top, #28658a, #123250 75%);
+      --paper: linear-gradient(145deg, #f3fbff, #dceffa);
+      --paper-border: #8bbbd0;
+      --ink: #263e52;
+      --accent: #a12e31;
+      --title: #164b70;
+      --heading: #1b5673;
+      --ornament: #a76a14;
+      --rule: #b3d2e0;
+      font-family: Arial, sans-serif;
+    }
+    body[data-theme="nino"] .christmas-letter { border: 7px solid #e4b85d; border-radius: 28px; }
+    body[data-theme="nino"] .christmas-letter::before { border: 2px dashed #91bed1; border-radius: 18px; }
+    body[data-theme="nino"] .letter-header h1 { font-weight: 800; }
+    body[data-theme="nino"] .letter-stories { border: 0; }
+    body[data-theme="nino"] .letter-story {
+      margin: 18px 0;
+      padding: clamp(20px, 3vw, 30px);
+      border: 2px solid #b3d7e7;
+      border-radius: 22px;
+      background: #fff;
+    }
+    body[data-theme="nino"] .letter-photo,
+    body[data-theme="nino"] .letter-story:nth-child(even) .letter-photo {
+      border: 4px solid #d6534c;
+      border-radius: 18px;
+      transform: none;
+      overflow: hidden;
+    }
+    body[data-theme="nino"] .letter-photo img { border-radius: 8px; }
+
+    body[data-theme="nina"] {
+      --backdrop: radial-gradient(ellipse at top, #a54b6c, #4d1f3a 75%);
+      --paper: linear-gradient(145deg, #fff8ef, #fce8ef);
+      --paper-border: #e2a2b3;
+      --ink: #57364b;
+      --accent: #9f3658;
+      --title: #842d57;
+      --heading: #366e66;
+      --ornament: #af7029;
+      --rule: #e9bdc9;
+      font-family: Arial, sans-serif;
+    }
+    body[data-theme="nina"] .christmas-letter { border: 6px solid #e9b9c9; border-radius: 32px; }
+    body[data-theme="nina"] .christmas-letter::before { border: 2px dotted #c9839c; border-radius: 22px; }
+    body[data-theme="nina"] .letter-header h1 { font-weight: 800; }
+    body[data-theme="nina"] .letter-story { border-bottom: 2px dashed var(--rule); }
+    body[data-theme="nina"] .letter-photo,
+    body[data-theme="nina"] .letter-story:nth-child(even) .letter-photo {
+      border: 5px solid #cfe7df;
+      border-radius: 50%;
+      transform: none;
+      overflow: hidden;
+    }
+    body[data-theme="nina"] .letter-photo img { aspect-ratio: 1; border-radius: 50%; }
+
+    body[data-theme="padre"] {
+      --backdrop: radial-gradient(ellipse at top, #3c4656, #18212e 75%);
+      --paper: linear-gradient(135deg, #f7f3e8, #ece5d2);
+      --paper-border: #b9a784;
+      --ink: #3b3a36;
+      --accent: #8d592f;
+      --title: #243749;
+      --heading: #34495a;
+      --ornament: #9a6a37;
+      --rule: #cbbda3;
+    }
+    body[data-theme="padre"] .christmas-letter { border-radius: 0; border-top: 8px solid #273c4c; }
+    body[data-theme="padre"] .letter-header {
+      padding-bottom: 28px;
+      border-bottom: 3px double #a08a69;
+    }
+    body[data-theme="padre"] .letter-stories { margin-top: 0; border-top: 0; }
+    body[data-theme="padre"] .letter-photo,
+    body[data-theme="padre"] .letter-story:nth-child(even) .letter-photo { transform: none; box-shadow: none; }
+    body[data-theme="padre"] .letter-footer { text-align: right; }
+
+    body[data-theme="madre"] {
+      --backdrop: radial-gradient(ellipse at top, #a25b4b, #482b27 75%);
+      --paper: linear-gradient(145deg, #fffaf3, #f6e8df);
+      --paper-border: #d4ad99;
+      --ink: #543d38;
+      --accent: #9a4b41;
+      --title: #873e3b;
+      --heading: #53674f;
+      --ornament: #b47a50;
+      --rule: #e0c3b4;
+    }
+    body[data-theme="madre"] .christmas-letter { border-radius: 18px; }
+    body[data-theme="madre"] .christmas-letter::before { inset: 18px; border-radius: 12px; }
+    body[data-theme="madre"] .letter-header {
+      padding: 24px;
+      border: 1px solid #e4c1b2;
+      background: #fff8f2;
+    }
+    body[data-theme="madre"] .letter-story { border-bottom: 1px solid var(--rule); }
+    body[data-theme="madre"] .letter-photo,
+    body[data-theme="madre"] .letter-story:nth-child(even) .letter-photo {
+      padding: 10px 10px 24px;
+      transform: none;
+      border-radius: 6px;
+    }
+    body[data-theme="madre"] .letter-footer { text-align: left; }
+
+    body[data-theme="familiar"] {
+      --backdrop: radial-gradient(ellipse at top, #486644, #1a3325 75%);
+      --paper: linear-gradient(135deg, #fffdf5, #eef2e5);
+      --paper-border: #a9bd9d;
+      --ink: #344438;
+      --accent: #9a3434;
+      --title: #28523a;
+      --heading: #315e43;
+      --ornament: #ad7c38;
+      --rule: #c6d6c2;
+    }
+    body[data-theme="familiar"] .christmas-letter { border-radius: 16px; border-top: 10px solid #9a3434; }
+    body[data-theme="familiar"] .letter-header { padding: 12px 0 28px; }
+    body[data-theme="familiar"] .letter-stories { border: 0; }
+    body[data-theme="familiar"] .letter-story {
+      margin: 16px 0;
+      padding: clamp(20px, 3vw, 30px);
+      border: 1px solid #c9d8c4;
+      border-radius: 10px;
+      background: #f9fcf6;
+    }
+    body[data-theme="familiar"] .letter-story:nth-child(even) { background: #fff8f0; }
+    body[data-theme="familiar"] .letter-photo,
+    body[data-theme="familiar"] .letter-story:nth-child(even) .letter-photo { transform: none; }
+
+    body[data-theme="nino"] .letter-story,
+    body[data-theme="familiar"] .letter-story {
+      background-image: var(--ruled);
+    }
+
+    body[data-paper="pergamino"] {
+      --paper: linear-gradient(135deg, #f8eccf, #ead4a6 55%, #f5e5c4);
+      --paper-border: #b89a6f;
+      --rule: #ccb18a;
+      --ruled: linear-gradient(transparent, transparent);
+    }
+    body[data-paper="pergamino"] .christmas-letter {
+      box-shadow: inset 0 0 60px rgba(120, 78, 35, .18), 0 24px 60px #0006;
+    }
+    body[data-paper="pergamino"] .christmas-letter::before { border: 1px dashed #ae8c61; }
+
+    body[data-paper="cuadricula"] {
+      --paper: linear-gradient(135deg, #fffdf6, #f2efe3);
+      --paper-border: #c1c6b7;
+      --rule: #c5d0c8;
+      --ruled:
+        repeating-linear-gradient(to bottom, transparent 0 27px, rgba(89, 135, 132, .16) 27px 28px),
+        repeating-linear-gradient(to right, transparent 0 27px, rgba(89, 135, 132, .16) 27px 28px);
+    }
+
+    body[data-paper="invierno"] {
+      --paper: linear-gradient(145deg, #f9fdff, #dceef4);
+      --paper-border: #a7c7d4;
+      --rule: #bbd4df;
+      --ruled: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(89, 146, 174, .18) 31px 32px);
+    }
+    body[data-paper="invierno"] .christmas-letter::before { border: 1px solid #a7c7d4; }
+
+    body[data-paper="liso"] {
+      --paper: linear-gradient(135deg, #fffefb, #f8f3eb);
+      --paper-border: #dfd1c0;
+      --rule: #e4d8c9;
+      --ruled: linear-gradient(transparent, transparent);
+    }
+
+    body[data-background="espacio"] {
+      --backdrop:
+        radial-gradient(1px 1px at 25px 35px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 85px 110px, #d6e8ff 98%, transparent),
+        radial-gradient(1px 1px at 140px 60px, #fff 98%, transparent),
+        radial-gradient(ellipse at 70% 20%, #263c68, #0b1429 70%);
+      background-size: 160px 160px, 230px 230px, 190px 190px, cover;
+      background-attachment: fixed;
+    }
+    body[data-background="galaxia"] {
+      --backdrop:
+        radial-gradient(1px 1px at 30px 45px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 110px 90px, #f8d8ff 98%, transparent),
+        radial-gradient(ellipse at 20% 25%, #8c4c89 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 70%, #36568a 0%, transparent 50%),
+        linear-gradient(135deg, #1d153b, #381c48 50%, #111e3d);
+      background-size: 140px 140px, 210px 210px, cover, cover, cover;
+      background-attachment: fixed;
+    }
+    body[data-background="poster"] {
+      --backdrop:
+        radial-gradient(ellipse at center, transparent 35%, rgba(39, 10, 12, .55) 100%),
+        repeating-linear-gradient(135deg, #772c2c 0 65px, #a94c37 65px 130px, #c18a55 130px 195px, #315c4d 195px 260px);
+      background-attachment: fixed;
+    }
+
+    @media (min-width: 601px) {
+      body[data-theme="hombre"] .letter-story,
+      body[data-theme="padre"] .letter-story { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); }
+      body[data-theme="hombre"] .letter-story:nth-child(even),
+      body[data-theme="padre"] .letter-story:nth-child(even) { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+      body[data-theme="madre"] .letter-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       body { padding: 24px 12px; }
@@ -118,6 +431,42 @@
   </style>
 </head>
 <body>
+  <div class="letter-picker" id="letter-picker" hidden>
+    <div class="picker-field">
+      <label for="recipient">Elige para quién es esta carta:</label>
+      <select id="recipient">
+        <option value="original">Carta original</option>
+        <option value="hombre">Hombre</option>
+        <option value="mujer">Mujer</option>
+        <option value="nino">Niño</option>
+        <option value="nina">Niña</option>
+        <option value="padre">Padre</option>
+        <option value="madre">Madre</option>
+        <option value="familiar">Familiar</option>
+      </select>
+    </div>
+    <div class="picker-field">
+      <label for="paper">Hoja:</label>
+      <select id="paper">
+        <option value="original">Con renglones</option>
+        <option value="pergamino">Pergamino antiguo</option>
+        <option value="cuadricula">Cuaderno cuadriculado</option>
+        <option value="invierno">Papel de invierno</option>
+        <option value="liso">Papel liso</option>
+      </select>
+    </div>
+    <div class="picker-field">
+      <label for="background">Fondo:</label>
+      <select id="background">
+        <option value="original">Según la carta</option>
+        <option value="espacio">Espacio estrellado</option>
+        <option value="galaxia">Galaxia</option>
+        <option value="poster">Póster navideño</option>
+      </select>
+    </div>
+    <span class="sr-only" id="letter-status" role="status"></span>
+  </div>
+  <a class="story-link" id="story-link" href="../history_carta/index.html">Ver como historia visual →</a>
   <main class="christmas-letter">
     <header class="letter-header">
       <p class="letter-eyebrow">Una pequeña historia de Navidad</p>
@@ -167,5 +516,104 @@
       <p class="letter-signature">Con todo mi amor ♥</p>
     </footer>
   </main>
+  <script src="textos.js"></script>
+  <script>
+
+
+    const recipient = document.getElementById("recipient");
+    const background = document.getElementById("background");
+    const paper = document.getElementById("paper");
+    const storyLink = document.getElementById("story-link");
+    const stories = document.querySelectorAll(".letter-story");
+    const letterTitle = document.querySelector(".letter-header h1");
+    const intro = document.querySelector(".letter-intro");
+    const closing = document.querySelector(".letter-footer p");
+    const signature = document.querySelector(".letter-signature");
+    const status = document.getElementById("letter-status");
+    const sheet = document.querySelector(".christmas-letter");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function animateChange(element) {
+      if (!reducedMotion.matches && typeof element.animate === "function") {
+        element.animate([{ opacity: .8 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+      }
+    }
+
+    function updateStoryLink() {
+      const settings = new URLSearchParams({
+        recipient: recipient.value,
+        paper: paper.value,
+        background: background.value
+      });
+      storyLink.href = `../history_carta/index.html?${settings}`;
+    }
+
+    function showLetter() {
+      const letter = letters[recipient.value];
+      document.body.dataset.theme = recipient.value;
+      letterTitle.textContent = letter.title;
+      intro.textContent = letter.intro;
+      letter.sections.forEach(([label, heading, paragraph], index) => {
+        const story = stories[index];
+        story.querySelector(".letter-number").textContent = `0${index + 1} · ${label}`;
+        story.querySelector("h2").textContent = heading;
+        story.querySelector("p").textContent = paragraph;
+      });
+      closing.textContent = letter.closing;
+      signature.textContent = letter.signature;
+      document.title = `${letter.title} | Carta de Navidad`;
+      updateStoryLink();
+      status.textContent = `Mostrando: ${recipient.selectedOptions[0].textContent}.`;
+    }
+
+    recipient.addEventListener("change", () => {
+      showLetter();
+      animateChange(sheet);
+    });
+    paper.addEventListener("change", () => {
+      document.body.dataset.paper = paper.value;
+      animateChange(sheet);
+      updateStoryLink();
+      status.textContent = `Hoja: ${paper.selectedOptions[0].textContent}.`;
+    });
+    background.addEventListener("change", () => {
+      document.body.dataset.background = background.value;
+      animateChange(document.body);
+      updateStoryLink();
+      status.textContent = `Fondo: ${background.selectedOptions[0].textContent}.`;
+    });
+    const settings = new URLSearchParams(window.location.search);
+    const requestedRecipient = settings.get("recipient");
+    if (requestedRecipient && Object.prototype.hasOwnProperty.call(letters, requestedRecipient)) {
+      recipient.value = requestedRecipient;
+    }
+    for (const [select, key] of [[paper, "paper"], [background, "background"]]) {
+      const value = settings.get(key);
+      if (value && Array.from(select.options).some(option => option.value === value)) {
+        select.value = value;
+      }
+    }
+    showLetter();
+    document.body.dataset.paper = paper.value;
+    document.body.dataset.background = background.value;
+    document.getElementById("letter-picker").hidden = false;
+
+    if ("IntersectionObserver" in window && typeof sheet.animate === "function") {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          if (reducedMotion.matches) return;
+          const index = Array.from(stories).indexOf(entry.target);
+          const distance = index % 2 === 0 ? -20 : 20;
+          const photo = entry.target.querySelector(".letter-photo");
+          const copy = entry.target.querySelector("div");
+          photo.animate([{ opacity: 0, translate: `${distance}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 500, easing: "ease-out" });
+          copy.animate([{ opacity: 0, translate: `${-distance}px 0` }, { opacity: 1, translate: "0 0" }], { duration: 500, easing: "ease-out" });
+        });
+      }, { threshold: .12 });
+      stories.forEach(story => observer.observe(story));
+    }
+  </script>
 </body>
 </html>

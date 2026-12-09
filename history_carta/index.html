@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191210">
+  <title>Una historia para ti | Navidad</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      background: radial-gradient(ellipse at top, #553126, #211613 55%, #110d0c);
+      color: #fff8ec;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff9 50%, transparent), radial-gradient(2px 2px at 120px 100px, #fff7 50%, transparent);
+      background-size: 180px 180px, 250px 250px;
+      animation: snowfall 18s linear infinite;
+    }
+    @keyframes snowfall { to { background-position: 40px 180px, -30px 250px; } }
+    .story { position: relative; width: min(100%, 1100px); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: #e8c68b;
+      font: 700 11px/1.4 Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .topbar h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: normal; }
+    .settings { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font: 700 13px/1.4 Arial, sans-serif; }
+    select, button, .letter-link {
+      padding: 10px 14px;
+      border: 1px solid #aa8966;
+      border-radius: 999px;
+      background: #30221d;
+      color: #fff3dc;
+      font: 700 13px/1.4 Arial, sans-serif;
+    }
+    button, select { cursor: pointer; }
+    button:hover:not(:disabled), .letter-link:hover { background: #58372b; }
+    button:disabled { opacity: .48; cursor: default; }
+    button:focus-visible, select:focus-visible, .letter-link:focus-visible {
+      outline: 3px solid #fff3bd;
+      outline-offset: 3px;
+    }
+    .letter-link { display: inline-block; text-decoration: none; }
+    .scene {
+      position: relative;
+      display: flex;
+      align-items: end;
+      min-height: clamp(520px, 60vw, 680px);
+      overflow: hidden;
+      border: 1px solid #9a7555;
+      border-radius: 14px;
+      background: #302019;
+      box-shadow: 0 24px 80px #0008;
+    }
+    .scene-image {
+      position: absolute;
+      inset: 0;
+      background: url("../history/papanuel_oculto.jpg") center / cover no-repeat;
+    }
+    .scene-image.gift {
+      background-image: url("../history/papanuel_mostrando.jpg");
+      opacity: 0;
+      transition: opacity 700ms ease;
+    }
+    .scene[data-image="gift"] .scene-image.gift { opacity: 1; }
+    .scene::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(20, 10, 8, .97) 0%, rgba(20, 10, 8, .88) 45%, rgba(20, 10, 8, .08) 100%);
+      pointer-events: none;
+    }
+    .sparkle {
+      position: absolute;
+      z-index: 2;
+      right: 24%;
+      bottom: 30%;
+      color: #ffe4a3;
+      font-size: 2rem;
+      text-shadow: 0 0 18px #ffcf69;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scene[data-image="gift"] .sparkle { animation: sparkle 1.3s ease-out; }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(.5); }
+      45% { opacity: .9; transform: scale(1.3); }
+    }
+    .scene-content {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 580px);
+      padding: clamp(28px, 5vw, 64px);
+    }
+    .scene-label {
+      margin: 0 0 18px;
+      color: #f2cf94;
+      font: 700 11px/1.4 Arial, sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .scene h2 {
+      margin: 0 0 18px;
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: normal;
+      line-height: 1.1;
+    }
+    .scene p:not(.scene-label) { margin: 0; font-size: clamp(1.05rem, 1.7vw, 1.25rem); line-height: 1.65; }
+    .scene .signature { margin-top: 20px !important; color: #f2cf94; font-style: italic; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font: 700 13px/1.4 Arial, sans-serif;
+    }
+    .controls[hidden], .settings[hidden] { display: none; }
+    .controls-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .next { background: #8d302f; border-color: #ca9972; }
+    @media (max-width: 600px) {
+      body { padding: 24px 12px; }
+      .topbar { align-items: start; }
+      .scene { min-height: 580px; }
+      .scene-image { background-position: 55% center; }
+      .scene::before { background: linear-gradient(to top, #190d0bf7 0%, #190d0bdb 55%, #190d0b26 100%); }
+      .scene-content { padding: 28px 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::before, .scene[data-image="gift"] .sparkle { animation: none; }
+      .scene-image.gift { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="story">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Una pequeña historia de Navidad</p>
+        <h1>Tu carta, en imágenes</h1>
+      </div>
+      <div class="settings" id="settings" hidden>
+        <label for="recipient">Para:</label>
+        <select id="recipient">
+          <option value="original">Carta original</option>
+          <option value="hombre">Hombre</option>
+          <option value="mujer">Mujer</option>
+          <option value="nino">Niño</option>
+          <option value="nina">Niña</option>
+          <option value="padre">Padre</option>
+          <option value="madre">Madre</option>
+          <option value="familiar">Familiar</option>
+        </select>
+      </div>
+      <a class="letter-link" id="letter-link" href="../carta/index.html">← Ver como carta</a>
+    </header>
+
+    <section class="scene" id="scene" aria-label="Historia ilustrada">
+      <div class="scene-image" aria-hidden="true"></div>
+      <div class="scene-image gift" aria-hidden="true"></div>
+      <span class="sparkle" aria-hidden="true">✦</span>
+      <div class="scene-content" id="scene-content">
+        <p class="scene-label" id="scene-label">Una carta para ti</p>
+        <h2 id="scene-title">Para ti, con amor</h2>
+        <p id="scene-text">Entre luces, sueños y un poquito de magia, hay algo que quiero contarte esta Navidad.</p>
+        <p class="signature" id="scene-signature" hidden></p>
+      </div>
+      <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+    </section>
+
+    <nav class="controls" id="controls" aria-label="Controles de la historia" hidden>
+      <span id="progress">Escena 1 de 5</span>
+      <div class="controls-actions">
+        <button id="previous" type="button" disabled>← Anterior</button>
+        <button id="pause" type="button">Pausar</button>
+        <button id="replay" type="button">Volver a ver</button>
+        <button class="next" id="next" type="button">Siguiente →</button>
+      </div>
+    </nav>
+    <noscript><p>Activa JavaScript para ver todas las escenas y elegir el destinatario. También puedes leer la carta completa en el enlace superior.</p></noscript>
+  </main>
+  <script src="../carta/textos.js"></script>
+  <script>
+    const recipient = document.getElementById("recipient");
+    const scene = document.getElementById("scene");
+    const content = document.getElementById("scene-content");
+    const label = document.getElementById("scene-label");
+    const title = document.getElementById("scene-title");
+    const text = document.getElementById("scene-text");
+    const signature = document.getElementById("scene-signature");
+    const progress = document.getElementById("progress");
+    const previous = document.getElementById("previous");
+    const next = document.getElementById("next");
+    const pause = document.getElementById("pause");
+    const replay = document.getElementById("replay");
+    const announcement = document.getElementById("announcement");
+    const letterLink = document.getElementById("letter-link");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let sceneIndex = 0;
+    let timer;
+    let character = 0;
+    let currentText = "";
+    let playing = true;
+
+    const settings = new URLSearchParams(window.location.search);
+    const requestedRecipient = settings.get("recipient");
+    if (requestedRecipient && Object.prototype.hasOwnProperty.call(letters, requestedRecipient)) {
+      recipient.value = requestedRecipient;
+    }
+
+    function completeText() {
+      clearTimeout(timer);
+      character = currentText.length;
+      text.textContent = currentText;
+      announcement.textContent = `${title.textContent}. ${currentText}${signature.hidden ? "" : ` ${signature.textContent}`}`;
+      if (playing && sceneIndex < letters[recipient.value].sections.length + 1) {
+        const readingTime = reducedMotion.matches ? Math.max(4500, currentText.length * 55) : 4000;
+        timer = setTimeout(() => {
+          sceneIndex++;
+          showScene(true);
+        }, readingTime);
+      } else if (sceneIndex === letters[recipient.value].sections.length + 1) {
+        playing = false;
+        pause.textContent = "Reproducir";
+      }
+    }
+
+    function typeText() {
+      if (!playing) return;
+      if (character >= currentText.length) {
+        completeText();
+        return;
+      }
+      const letter = currentText[character++];
+      text.textContent = currentText.slice(0, character);
+      timer = setTimeout(typeText, /[,.!?¿¡]/.test(letter) ? 160 : 35);
+    }
+
+    function showScene(animate = false) {
+      clearTimeout(timer);
+      const letter = letters[recipient.value];
+      const total = letter.sections.length + 2;
+      const isIntro = sceneIndex === 0;
+      const isClosing = sceneIndex === total - 1;
+      const section = letter.sections[sceneIndex - 1];
+      label.textContent = isIntro ? "Una carta para ti" : isClosing ? "Con cariño" : section[0];
+      title.textContent = isIntro ? letter.title : isClosing ? "Feliz Navidad" : section[1];
+      currentText = isIntro ? letter.intro : isClosing ? letter.closing : section[2];
+      character = 0;
+      text.textContent = "";
+      announcement.textContent = "";
+      signature.hidden = !isClosing;
+      signature.textContent = isClosing ? letter.signature : "";
+      scene.dataset.image = sceneIndex > 1 ? "gift" : "hidden";
+      progress.textContent = `Escena ${sceneIndex + 1} de ${total}`;
+      previous.disabled = isIntro;
+      next.textContent = isClosing ? "Volver al inicio ↺" : "Siguiente →";
+      settings.set("recipient", recipient.value);
+      letterLink.href = `../carta/index.html?${settings}`;
+      document.title = `${letter.title} | Historia de Navidad`;
+
+      if (animate && !reducedMotion.matches && typeof content.animate === "function") {
+        content.getAnimations().forEach(animation => animation.cancel());
+        content.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }], {
+          duration: 300,
+          easing: "ease-out"
+        });
+      }
+      if (!playing || reducedMotion.matches) completeText();
+      else typeText();
+    }
+
+    previous.addEventListener("click", () => {
+      if (sceneIndex > 0) sceneIndex--;
+      showScene(true);
+    });
+    next.addEventListener("click", () => {
+      if (sceneIndex === letters[recipient.value].sections.length + 1) {
+        sceneIndex = 0;
+        playing = true;
+        pause.textContent = "Pausar";
+      } else {
+        sceneIndex++;
+      }
+      showScene(true);
+    });
+    pause.addEventListener("click", () => {
+      if (playing) {
+        playing = false;
+        pause.textContent = "Reproducir";
+        completeText();
+      } else {
+        playing = true;
+        pause.textContent = "Pausar";
+        if (sceneIndex === letters[recipient.value].sections.length + 1) {
+          sceneIndex = 0;
+          showScene(true);
+        } else {
+          completeText();
+        }
+      }
+    });
+    replay.addEventListener("click", () => {
+      playing = true;
+      pause.textContent = "Pausar";
+      sceneIndex = 0;
+      showScene(true);
+    });
+    recipient.addEventListener("change", () => {
+      sceneIndex = 0;
+      playing = true;
+      pause.textContent = "Pausar";
+      showScene(true);
+    });
+    showScene();
+    document.getElementById("settings").hidden = false;
+    document.getElementById("controls").hidden = false;
+  </script>
+</body>
+</html>
