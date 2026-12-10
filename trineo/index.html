@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070c1a" />
+  <title>El viaje de Papá Noel | Cortometraje de Navidad</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-deep: #050914;
+      --bg-mid: #0c1630;
+      --bg-top: #132247;
+      --gold-soft: #e8c48a;
+      --gold-border: #d5ab70;
+      --gold-bright: #ffe6a8;
+      --ink-light: #fff6e8;
+      --ink-muted: #c9bca7;
+      --panel-bg: rgba(12, 20, 42, 0.88);
+      --crimson: #8e2426;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 50% -10%, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--ink-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 18px 26px;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #fff3bd;
+      outline-offset: 3px;
+    }
+
+    .page-shell {
+      width: min(100%, 1200px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .cinema-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px 24px;
+    }
+
+    .title-block .eyebrow {
+      color: var(--gold-soft);
+      font: 700 11px/1.3 "Segoe UI", system-ui, sans-serif;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .title-block h1 {
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink-light);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Camera Mode Segmented Selector */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(213, 171, 112, 0.45);
+      background: rgba(8, 14, 30, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 17px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--ink-light);
+      background: rgba(232, 196, 138, 0.1);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, #9d292a, #711b1d);
+      color: #fff5e1;
+      box-shadow: 0 2px 12px rgba(157, 41, 42, 0.45), inset 0 0 0 1px rgba(232, 196, 138, 0.55);
+    }
+
+    /* Cinema Stage 16:9 */
+    .cinema-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #040712;
+      border: 1px solid rgba(213, 171, 112, 0.52);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 0 5px rgba(232, 196, 138, 0.06);
+      user-select: none;
+    }
+
+    .cinema-stage:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cinema-stage:fullscreen .stage-viewport {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #bg-canvas {
+      z-index: 1;
+    }
+
+    #sleigh-svg {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #fg-canvas {
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Cinematic Vignette & Letterbox Overlay */
+    .cinema-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 95px rgba(2, 6, 18, 0.68);
+    }
+
+    .letterbox-bar {
+      height: 6.5%;
+      min-height: 28px;
+      background: linear-gradient(180deg, rgba(4, 7, 18, 0.92), rgba(4, 7, 18, 0.76));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 2.2vw, 28px);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    .letterbox-bar.top {
+      border-bottom: 1px solid rgba(232, 196, 138, 0.18);
+    }
+
+    .letterbox-bar.bottom {
+      background: linear-gradient(0deg, rgba(4, 7, 18, 0.94), rgba(4, 7, 18, 0.78));
+      border-top: 1px solid rgba(232, 196, 138, 0.18);
+      justify-content: center;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(10px, 1.15vw, 12.5px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: recPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .gift-hud {
+      font-size: clamp(11px, 1.25vw, 13.5px);
+      font-weight: 600;
+      color: var(--ink-light);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .gift-hud strong {
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08em;
+    }
+
+    .film-caption {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(11.5px, 1.45vw, 16px);
+      color: #faecd1;
+      text-align: center;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 92%;
+    }
+
+    .film-caption.is-fading {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+
+    .cinema-stage.hide-captions .film-caption {
+      opacity: 0;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(213, 171, 112, 0.34);
+      background: var(--panel-bg);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(213, 171, 112, 0.42);
+      border-radius: 999px;
+      padding: 8px 15px;
+      background: rgba(26, 36, 66, 0.8);
+      color: var(--ink-light);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(45, 62, 108, 0.9);
+      border-color: var(--gold-border);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: rgba(142, 36, 38, 0.85);
+      border-color: var(--gold-soft);
+      color: #fff4dd;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(213, 171, 112, 0.3);
+      background: rgba(8, 13, 28, 0.72);
+    }
+
+    .speed-label {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 0 8px 0 10px;
+    }
+
+    .speed-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 11px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .speed-btn:hover {
+      color: var(--ink-light);
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: rgba(232, 196, 138, 0.22);
+      color: var(--gold-bright);
+    }
+
+    .controls-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 18px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 0 4px;
+    }
+
+    .kbd-hint {
+      opacity: 0.85;
+    }
+
+    .back-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .back-links a {
+      color: var(--gold-soft);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .back-links a:hover {
+      text-decoration: underline;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 12px 10px 20px;
+      }
+
+      .mode-switcher {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .mode-btn {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .letterbox-bar {
+        min-height: 22px;
+      }
+
+      .controls-bar {
+        padding: 10px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hud-dot {
+        animation: none;
+      }
+      .film-caption {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="cinema-header">
+      <div class="title-block">
+        <p class="eyebrow">Cortometraje de Navidad</p>
+        <h1>El viaje de Papá Noel</h1>
+      </div>
+      <div class="mode-switcher" role="group" aria-label="Modo de cámara">
+        <button id="mode-parallax" class="mode-btn" type="button" data-mode="parallax" aria-pressed="true">
+          Recorrido continuo
+        </button>
+        <button id="mode-static" class="mode-btn" type="button" data-mode="static" aria-pressed="false">
+          Fondo estático
+        </button>
+      </div>
+    </header>
+
+    <section id="cinema-stage" class="cinema-stage" aria-label="Animación nocturna de Papá Noel entregando regalos">
+      <div class="stage-viewport">
+        <canvas id="bg-canvas" class="layer"></canvas>
+
+        <svg id="sleigh-svg" class="layer" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="gold-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff0b8" />
+              <stop offset="45%" stop-color="#e7b654" />
+              <stop offset="100%" stop-color="#9e6d1c" />
+            </linearGradient>
+            <linearGradient id="sleigh-crimson" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#df2935" />
+              <stop offset="55%" stop-color="#a71922" />
+              <stop offset="100%" stop-color="#650c12" />
+            </linearGradient>
+            <linearGradient id="sleigh-velvet" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4e090e" />
+              <stop offset="100%" stop-color="#2a0407" />
+            </linearGradient>
+            <linearGradient id="santa-coat" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e12d39" />
+              <stop offset="100%" stop-color="#98141e" />
+            </linearGradient>
+            <linearGradient id="sack-burlap" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b97b4c" />
+              <stop offset="55%" stop-color="#8b542f" />
+              <stop offset="100%" stop-color="#5d341a" />
+            </linearGradient>
+            <linearGradient id="fur-front" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#b97549" />
+              <stop offset="60%" stop-color="#95542f" />
+              <stop offset="100%" stop-color="#6f3a1e" />
+            </linearGradient>
+            <linearGradient id="fur-back" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#8f5433" />
+              <stop offset="65%" stop-color="#6e3c22" />
+              <stop offset="100%" stop-color="#512a16" />
+            </linearGradient>
+            <radialGradient id="lantern-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.95" />
+              <stop offset="35%" stop-color="#ffd166" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#ff9f1c" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="rudolph-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff99a8" stop-opacity="1" />
+              <stop offset="30%" stop-color="#ff2e4c" stop-opacity="0.85" />
+              <stop offset="70%" stop-color="#ff1a3c" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#ff1a3c" stop-opacity="0" />
+            </radialGradient>
+            <filter id="warm-glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="rudolph-glow" x="-120%" y="-120%" width="340%" height="340%">
+              <feGaussianBlur stdDeviation="4.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="sleigh-shadow" x="-18%" y="-25%" width="140%" height="160%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#020612" flood-opacity="0.52" />
+            </filter>
+          </defs>
+
+          <!-- Main Transformable Rig (facing RIGHT +x) -->
+          <g id="sleigh-rig" transform="translate(370 225)" filter="url(#sleigh-shadow)">
+            <!-- Back Reins (behind front reindeer) -->
+            <path id="reins-back" d="" fill="none" stroke="#c99446" stroke-width="1.35" stroke-opacity="0.68" stroke-linecap="round" />
+
+            <!-- Far Pair Reindeer (Indices 0 & 2) -->
+            <g id="reindeer-0"></g>
+            <g id="reindeer-2"></g>
+
+            <!-- Sleigh + Gift Sack + Santa -->
+            <g id="sleigh-assembly">
+              <!-- Sleigh Runners (Back & Front) -->
+              <path d="M-112,35 C-116,40 -106,43 -90,43 L24,43 C42,43 52,32 50,18 C49,11 42,9 38,14 C35,18 40,23 44,20"
+                    fill="none" stroke="#96681c" stroke-width="4.2" stroke-linecap="round" opacity="0.72" transform="translate(-3, -3)" />
+              <!-- Runner struts -->
+              <path d="M-82,22 L-85,42 M-36,23 L-38,42 M10,22 L12,42"
+                    stroke="url(#gold-metal)" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M-112,36 C-117,42 -107,45 -90,45 L25,45 C44,45 55,33 52,18 C51,10 43,8 39,13 C36,18 41,24 46,20"
+                    fill="none" stroke="url(#gold-metal)" stroke-width="4.8" stroke-linecap="round" />
+
+              <!-- Overflowing Gift Sack (bounces on throw) -->
+              <g id="gift-sack">
+                <!-- Peeking miniature gifts -->
+                <g transform="translate(-85, -34) rotate(-14)">
+                  <rect x="-8" y="-8" width="16" height="16" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="0.8" />
+                  <path d="M0,-8 L0,8 M-8,0 L8,0" stroke="#fde047" stroke-width="2.4" />
+                </g>
+                <g transform="translate(-69, -39) rotate(8)">
+                  <rect x="-9" y="-9" width="18" height="18" rx="2" fill="#3b82f6" stroke="#1e3a8a" stroke-width="0.8" />
+                  <path d="M0,-9 L0,9 M-9,0 L9,0" stroke="#f8fafc" stroke-width="2.6" />
+                </g>
+                <g transform="translate(-54, -31) rotate(21)">
+                  <rect x="-7" y="-7" width="14" height="14" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="0.8" />
+                  <path d="M0,-7 L0,7 M-7,0 L7,0" stroke="#dc2626" stroke-width="2.2" />
+                </g>
+                <!-- Sack body -->
+                <path d="M-96,12 C-102,-6 -94,-24 -81,-26 C-72,-27 -63,-25 -55,-23 C-44,-18 -40,2 -46,16 C-55,22 -84,22 -96,12 Z"
+                      fill="url(#sack-burlap)" stroke="#472712" stroke-width="1" />
+                <!-- Sack tie & gathered top -->
+                <path d="M-84,-24 C-75,-20 -64,-20 -55,-23" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M-82,-14 C-78,-4 -80,8 -83,15 M-64,-16 C-61,-4 -62,7 -65,15"
+                      fill="none" stroke="#472712" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+              </g>
+
+              <!-- Sleigh Inner Velvet Seat -->
+              <path d="M-98,-20 C-82,-16 -54,-6 -34,-2 L26,-2 C34,-2 40,-9 43,-12 L34,19 L-95,19 Z"
+                    fill="url(#sleigh-velvet)" />
+
+              <!-- Santa Claus -->
+              <g id="santa-claus">
+                <!-- Back arm holding reins -->
+                <path d="M-12,-21 C-4,-20 4,-17 11,-14" fill="none" stroke="#991b1b" stroke-width="7.5" stroke-linecap="round" />
+                <circle cx="13" cy="-13" r="4.2" fill="#7f1d1d" stroke="#fca5a5" stroke-width="0.6" />
+
+                <!-- Torso -->
+                <path d="M-38,14 C-41,-6 -35,-24 -22,-28 C-11,-30 1,-24 4,-10 C6,2 3,13 -2,16 Z"
+                      fill="url(#santa-coat)" />
+                <!-- Black belt & gold buckle -->
+                <path d="M-38,2 C-24,5 -9,5 4,2 L3,9 C-10,12 -24,12 -38,9 Z" fill="#18181b" />
+                <rect x="-15" y="1" width="9" height="8" rx="1.6" fill="none" stroke="url(#gold-metal)" stroke-width="2" />
+                <!-- White fur collar -->
+                <ellipse cx="-18" cy="-26" rx="13" ry="4.5" fill="#f8fafc" />
+
+                <!-- Head & Beard -->
+                <circle cx="-18" cy="-37" r="9.5" fill="#fbd2bd" />
+                <!-- Rosy cheek & eye -->
+                <circle cx="-13" cy="-36" r="2.2" fill="#f87171" opacity="0.65" />
+                <circle cx="-14" cy="-39.5" r="1.2" fill="#1e293b" />
+                <!-- Nose -->
+                <circle cx="-9" cy="-37.5" r="2.2" fill="#f4978e" />
+                <!-- Flowing beard & mustache -->
+                <path d="M-26,-35 C-27,-24 -22,-11 -12,-10 C-4,-10 0,-21 -3,-31 C-5,-34 -9,-35 -14,-33 C-19,-32 -23,-34 -26,-35 Z"
+                      fill="#ffffff" />
+                <path d="M-16,-35 C-11,-36 -7,-35 -4,-32 C-8,-31 -12,-32 -16,-35 Z" fill="#f1f5f9" />
+
+                <!-- Santa Hat -->
+                <path d="M-29,-41 C-26,-52 -14,-53 -8,-42 Z" fill="#dc2626" />
+                <!-- Hat fur brim -->
+                <rect x="-30" y="-45" width="23" height="6" rx="3" fill="#ffffff" transform="rotate(-6 -18 -42)" />
+                <!-- Fluttering hat tail + pom-pom -->
+                <g id="santa-hat-tip" transform="translate(-25, -47)">
+                  <path d="M0,0 C-10,-4 -20,-1 -27,5 C-20,7 -10,6 1,4 Z" fill="#b91c1c" />
+                  <circle cx="-28" cy="5.5" r="4.6" fill="#ffffff" />
+                </g>
+
+                <!-- Animated Throwing Arm (pivoted at shoulder -24, -20) -->
+                <g transform="translate(-24, -20)">
+                  <g id="santa-arm">
+                    <path d="M0,0 C5,4 11,8 17,9" fill="none" stroke="#dc2626" stroke-width="7.8" stroke-linecap="round" />
+                    <circle cx="15" cy="8.5" r="4.3" fill="#ffffff" />
+                    <circle cx="20" cy="9.5" r="4" fill="#b91c1c" stroke="#fecaca" stroke-width="0.6" />
+                  </g>
+                </g>
+              </g>
+
+              <!-- Sleigh Crimson Outer Body -->
+              <path d="M-112,-28 C-102,-32 -90,-22 -84,-10 C-74,6 -52,6 -22,6 L18,6 C32,6 41,-5 45,-14 C48,-10 47,3 41,13 C34,24 19,27 2,27 L-86,27 C-102,27 -111,16 -112,-2 C-113,-14 -115,-24 -112,-28 Z"
+                    fill="url(#sleigh-crimson)" stroke="#5c0b10" stroke-width="1" />
+              <!-- Sleigh Gold Trim & Ornamental Filigree -->
+              <path d="M-112,-28 C-101,-32 -90,-22 -84,-10 C-74,6 -52,6 -22,6 L18,6 C32,6 41,-5 45,-14"
+                    fill="none" stroke="url(#gold-metal)" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M-98,17 C-76,22 -40,22 14,22 C26,22 35,17 40,8"
+                    fill="none" stroke="url(#gold-metal)" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+              <path d="M-76,14 C-66,10 -56,18 -46,14 C-36,10 -26,18 -16,14 C-6,10 4,18 14,14"
+                    fill="none" stroke="#fde68a" stroke-width="1.3" opacity="0.7" stroke-linecap="round" />
+
+              <!-- Front Hanging Lantern -->
+              <g transform="translate(46, -6)">
+                <circle cx="2" cy="14" r="18" fill="url(#lantern-halo)" />
+                <path d="M-2,0 C4,-2 6,2 3,6" fill="none" stroke="url(#gold-metal)" stroke-width="2" stroke-linecap="round" />
+                <polygon points="-2,6 6,6 8,16 -4,16" fill="#fff3b0" stroke="url(#gold-metal)" stroke-width="1.5" filter="url(#warm-glow)" />
+                <path d="M-4,6 L8,6 M-5,16 L9,16 M2,3 L2,6" stroke="#92400e" stroke-width="1.4" />
+              </g>
+            </g>
+
+            <!-- Front Reindeer Pair (Index 1 & Index 3 Rudolph) -->
+            <g id="reindeer-1"></g>
+            <g id="reindeer-3"></g>
+
+            <!-- Foreground Reins -->
+            <path id="reins-front" d="" fill="none" stroke="#f5cb78" stroke-width="1.65" stroke-opacity="0.88" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <canvas id="fg-canvas" class="layer"></canvas>
+
+        <!-- Cinematic Overlay -->
+        <div class="cinema-overlay">
+          <div class="letterbox-bar top">
+            <span class="hud-pill">
+              <span class="hud-dot" aria-hidden="true"></span>
+              <span id="hud-mode-label">Recorrido continuo · Parallax</span>
+            </span>
+            <span class="gift-hud" aria-live="polite">
+              Regalos entregados: <strong id="gift-counter">0</strong>
+            </span>
+          </div>
+          <div class="letterbox-bar bottom">
+            <p id="film-caption" class="film-caption">
+              Nochebuena · La magia cruza el cielo estrellado rumbo a cada hogar…
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="Controles de reproducción">
+      <div class="controls-group">
+        <button id="play-pause-btn" class="ctrl-btn" type="button" aria-pressed="false">
+          Pausar
+        </button>
+        <div class="speed-group" role="group" aria-label="Velocidad de reproducción">
+          <span class="speed-label">Velocidad</span>
+          <button class="speed-btn" type="button" data-speed="0.6" aria-pressed="false">0.6×</button>
+          <button class="speed-btn" type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button class="speed-btn" type="button" data-speed="1.5" aria-pressed="false">1.5×</button>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <button id="sound-btn" class="ctrl-btn" type="button" aria-pressed="false">
+          Sonido: Off
+        </button>
+        <button id="captions-btn" class="ctrl-btn" type="button" aria-pressed="true">
+          Subtítulos
+        </button>
+        <button id="fullscreen-btn" class="ctrl-btn" type="button">
+          Pantalla completa
+        </button>
+      </div>
+    </section>
+
+    <footer class="controls-footer">
+      <span class="kbd-hint">Atajos: Espacio (pausa) · M (cambiar cámara) · S (sonido) · F (pantalla completa)</span>
+      <nav class="back-links" aria-label="Otras escenas del proyecto">
+        <a href="../index.html">Escena principal</a>
+        <a href="../history/index.html">Historia</a>
+        <a href="../carta/index.html">Carta</a>
+      </nav>
+    </footer>
+    <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1280;
+      const H = 720;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const VILLAGE_SPEED = 155; // px/s in parallax mode
+
+      // DOM References
+      const stageEl = document.getElementById("cinema-stage");
+      const bgCanvas = document.getElementById("bg-canvas");
+      const fgCanvas = document.getElementById("fg-canvas");
+      const bgCtx = bgCanvas.getContext("2d");
+      const fgCtx = fgCanvas.getContext("2d");
+
+      const sleighRig = document.getElementById("sleigh-rig");
+      const santaArm = document.getElementById("santa-arm");
+      const santaHatTip = document.getElementById("santa-hat-tip");
+      const giftSack = document.getElementById("gift-sack");
+      const reinsBack = document.getElementById("reins-back");
+      const reinsFront = document.getElementById("reins-front");
+
+      const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+      const speedButtons = Array.from(document.querySelectorAll(".speed-btn"));
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      const soundBtn = document.getElementById("sound-btn");
+      const captionsBtn = document.getElementById("captions-btn");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const hudModeLabel = document.getElementById("hud-mode-label");
+      const giftCounterEl = document.getElementById("gift-counter");
+      const filmCaptionEl = document.getElementById("film-caption");
+      const liveStatusEl = document.getElementById("live-status");
+
+      // Animation & Camera State
+      const state = {
+        mode: "parallax", // "parallax" | "static"
+        playing: true,
+        speed: 1,
+        soundOn: false,
+        captionsOn: true,
+        simTime: 0,
+        worldOffset: 0,
+        deliveredCount: 0,
+        rigX: 370,
+        rigY: 225,
+        rigAngle: 0,
+        rigScale: 1,
+        throwTimer: 0,
+        sackBounce: 0,
+        // Static camera pass state
+        passProgress: 0.03,
+        passPhase: "flying", // "flying" | "admire" | "resetting"
+        phaseTimer: 0,
+        passCount: 0
+      };
+
+      // Captions rotation
+      const CAPTIONS = {
+        parallax: [
+          "Nochebuena · La magia cruza el cielo estrellado rumbo a cada hogar…",
+          "Rodolfo guía al equipo con su luz rubí entre la aurora boreal y la nieve…",
+          "Cada chimenea recibe su regalo mientras el valle descansa en silencio…",
+          "Las ventanas despiertan con un cálido resplandor al paso del trineo…",
+          "Polvo de estrellas y buenos deseos iluminan la travesía por el pueblo nevado…"
+        ],
+        static: [
+          "Postal nocturna · El valle espera en silencio bajo la luna llena…",
+          "A lo lejos asoma el trineo trazando un arco dorado frente a las estrellas…",
+          "Los regalos descienden con precisión hacia cada tejado cubierto de nieve…",
+          "Uno a uno, los hogares se encienden con el abrazo cálido de la Navidad…",
+          "La estela mágica se desvanece en la noche dejando el pueblo iluminado…"
+        ]
+      };
+      let captionIdx = 0;
+      let captionTimer = 0;
+
+      // =========================================================================
+      // 1. SVG REINDEER BUILDER (4 articulated leaping reindeer)
+      // =========================================================================
+      const REINDEER_SPECS = [
+        { id: "reindeer-0", baseX: 112, baseY: -9,  scale: 0.91, isBack: true,  isRudolph: false, phaseOffset: 0.0 },
+        { id: "reindeer-1", baseX: 168, baseY: 7,   scale: 0.98, isBack: false, isRudolph: false, phaseOffset: 0.68 },
+        { id: "reindeer-2", baseX: 222, baseY: -10, scale: 0.92, isBack: true,  isRudolph: false, phaseOffset: 1.38 },
+        { id: "reindeer-3", baseX: 282, baseY: 5,   scale: 1.02, isBack: false, isRudolph: true,  phaseOffset: 2.08 }
+      ];
+
+      const reindeerRefs = [];
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function buildReindeerRig() {
+        for (const spec of REINDEER_SPECS) {
+          const root = document.getElementById(spec.id);
+          root.innerHTML = "";
+
+          const furFill = spec.isBack ? "url(#fur-back)" : "url(#fur-front)";
+          const legDark = spec.isBack ? "#4b2714" : "#6c391e";
+          const legLight = spec.isBack ? "#724024" : "#9b5933";
+          const bellyFill = spec.isBack ? "#b89678" : "#ecd0b0";
+
+          const mover = createSvgEl("g");
+
+          // Back legs (nested pivot at hip -16, 4)
+          const backPivot = createSvgEl("g", { transform: "translate(-16, 4)" });
+          const backLegs = createSvgEl("g");
+          // Far hind leg
+          backLegs.appendChild(createSvgEl("path", {
+            d: "M-2,0 C-7,7 -13,13 -20,17 L-23,19",
+            fill: "none", stroke: legDark, "stroke-width": "3.6", "stroke-linecap": "round"
+          }));
+          backLegs.appendChild(createSvgEl("circle", { cx: "-23.5", cy: "19.5", r: "1.9", fill: "#1f120b" }));
+          // Near hind leg
+          backLegs.appendChild(createSvgEl("path", {
+            d: "M2,1 C-2,9 -7,16 -14,21 L-17,23",
+            fill: "none", stroke: legLight, "stroke-width": "4.2", "stroke-linecap": "round"
+          }));
+          backLegs.appendChild(createSvgEl("circle", { cx: "-17.5", cy: "23.5", r: "2", fill: "#1f120b" }));
+          backPivot.appendChild(backLegs);
+          mover.appendChild(backPivot);
+
+          // Front legs (nested pivot at shoulder 14, 3)
+          const frontPivot = createSvgEl("g", { transform: "translate(14, 3)" });
+          const frontLegs = createSvgEl("g");
+          // Far foreleg
+          frontLegs.appendChild(createSvgEl("path", {
+            d: "M-1,0 C5,5 12,8 17,12 L20,14",
+            fill: "none", stroke: legDark, "stroke-width": "3.4", "stroke-linecap": "round"
+          }));
+          frontLegs.appendChild(createSvgEl("circle", { cx: "20.5", cy: "14.5", r: "1.8", fill: "#1f120b" }));
+          // Near foreleg
+          frontLegs.appendChild(createSvgEl("path", {
+            d: "M2,1 C9,6 16,6 22,10 L25,12",
+            fill: "none", stroke: legLight, "stroke-width": "4", "stroke-linecap": "round"
+          }));
+          frontLegs.appendChild(createSvgEl("circle", { cx: "25.5", cy: "12.5", r: "2", fill: "#1f120b" }));
+          frontPivot.appendChild(frontLegs);
+          mover.appendChild(frontPivot);
+
+          // Fluffy tail
+          mover.appendChild(createSvgEl("path", {
+            d: "M-22,-2 C-27,-6 -29,-11 -24,-12 C-20,-12 -19,-7 -19,-3 Z",
+            fill: bellyFill
+          }));
+
+          // Sleek leaping torso
+          mover.appendChild(createSvgEl("path", {
+            d: "M-23,2 C-24,-6 -18,-10 -8,-8 C2,-6 11,-8 17,-7 C22,-4 22,4 16,8 C6,10 -12,9 -23,2 Z",
+            fill: furFill
+          }));
+
+          // Cream belly highlight
+          mover.appendChild(createSvgEl("path", {
+            d: "M-15,5 C-5,8 6,8 14,5 C10,9 -6,10 -15,5 Z",
+            fill: bellyFill, opacity: "0.85"
+          }));
+
+          // Arched neck + graceful head + muzzle
+          mover.appendChild(createSvgEl("path", {
+            d: "M11,-6 C15,-14 19,-21 23,-23 C27,-25 32,-22 36,-19 C37,-17 35,-15 31,-15 C27,-15 24,-12 20,-1 C18,3 14,4 11,-6 Z",
+            fill: furFill
+          }));
+
+          // Ear
+          mover.appendChild(createSvgEl("path", {
+            d: "M21,-22 C17,-27 15,-29 19,-29 C22,-29 24,-25 23,-22 Z",
+            fill: legLight
+          }));
+
+          // Eye
+          mover.appendChild(createSvgEl("circle", {
+            cx: "27.5", cy: "-20.8", r: "1.2", fill: "#16110e"
+          }));
+
+          // Branching Antlers
+          mover.appendChild(createSvgEl("path", {
+            d: "M22,-23 C19,-31 15,-38 11,-44 M17,-34 C20,-37 23,-40 24,-43 M14,-39 C11,-40 9,-41 8,-43",
+            fill: "none", stroke: "#d9b993", "stroke-width": "1.9", "stroke-linecap": "round"
+          }));
+          mover.appendChild(createSvgEl("path", {
+            d: "M24,-23 C25,-30 27,-36 30,-42 M26,-33 C29,-35 32,-36 33,-38",
+            fill: "none", stroke: "#c39d73", "stroke-width": "1.6", "stroke-linecap": "round"
+          }));
+
+          // Festive red harness collar + gold bell
+          mover.appendChild(createSvgEl("path", {
+            d: "M13,-7 C16,-4 19,-1 21,2",
+            fill: "none", stroke: "#dc2626", "stroke-width": "3.2", "stroke-linecap": "round"
+          }));
+          mover.appendChild(createSvgEl("circle", {
+            cx: "22", cy: "3.5", r: "2.3", fill: "#facc15", stroke: "#854d0e", "stroke-width": "0.6"
+          }));
+
+          // Rudolph's glowing red nose
+          let noseHalo = null;
+          if (spec.isRudolph) {
+            noseHalo = createSvgEl("circle", {
+              cx: "36.5", cy: "-18.2", r: "14", fill: "url(#rudolph-halo)"
+            });
+            mover.appendChild(noseHalo);
+            mover.appendChild(createSvgEl("circle", {
+              cx: "36.5", cy: "-18.2", r: "3.3", fill: "#ff2a4b", filter: "url(#rudolph-glow)"
+            }));
+            mover.appendChild(createSvgEl("circle", {
+              cx: "37.2", cy: "-19", r: "1.1", fill: "#ffd6dc"
+            }));
+          } else {
+            mover.appendChild(createSvgEl("circle", {
+              cx: "36", cy: "-18", r: "1.6", fill: "#291810"
+            }));
+          }
+
+          root.appendChild(mover);
+          reindeerRefs.push({
+            spec,
+            root,
+            mover,
+            frontLegs,
+            backLegs,
+            noseHalo,
+            collarLocalX: spec.baseX,
+            collarLocalY: spec.baseY
+          });
+        }
+      }
+
+      // =========================================================================
+      // 2. CANVAS RESIZE (Logical 1280 x 720, DPR up to 2)
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (const [canvas, ctx] of [[bgCanvas, bgCtx], [fgCanvas, fgCtx]]) {
+          canvas.width = W * dpr;
+          canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      // =========================================================================
+      // 3. SKY, AURORA, STARS, MOUNTAINS, SNOW & STARDUST
+      // =========================================================================
+      const stars = [];
+      const shootingStars = [];
+      let nextShootingStarIn = 3.2;
+
+      const backSnow = [];
+      const frontSnow = [];
+      const stardust = [];
+
+      function rand(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function initAtmosphere() {
+        stars.length = 0;
+        const tints = ["#ffffff", "#fff4d6", "#d8ecff", "#ffe5ba", "#c7dfff"];
+        for (let i = 0; i < 185; i++) {
+          const tier = i % 3;
+          stars.push({
+            x: rand(0, W),
+            y: rand(16, 460),
+            r: tier === 0 ? rand(0.7, 1.15) : tier === 1 ? rand(1.15, 1.75) : rand(1.75, 2.55),
+            tier,
+            speedFactor: tier === 0 ? 0.018 : tier === 1 ? 0.036 : 0.058,
+            phase: rand(0, Math.PI * 2),
+            freq: rand(1.1, 3.1),
+            tint: tints[i % tints.length],
+            sparkle: tier === 2 && i % 5 === 0
+          });
+        }
+
+        backSnow.length = 0;
+        for (let i = 0; i < 75; i++) {
+          backSnow.push({
+            x: rand(0, W),
+            y: rand(0, H),
+            r: rand(0.9, 2.0),
+            vy: rand(22, 44),
+            vx: rand(-26, -10),
+            alpha: rand(0.22, 0.52),
+            swayPhase: rand(0, Math.PI * 2)
+          });
+        }
+
+        frontSnow.length = 0;
+        for (let i = 0; i < 55; i++) {
+          frontSnow.push({
+            x: rand(0, W),
+            y: rand(0, H),
+            r: rand(1.8, 3.8),
+            vy: rand(46, 82),
+            vx: rand(-58, -26),
+            alpha: rand(0.28, 0.65),
+            swayPhase: rand(0, Math.PI * 2)
+          });
+        }
+      }
+
+      function spawnShootingStar() {
+        shootingStars.push({
+          x: rand(160, 1080),
+          y: rand(42, 190),
+          vx: rand(-540, -340),
+          vy: rand(130, 230),
+          life: 0,
+          maxLife: rand(0.75, 1.15),
+          len: rand(75, 125)
+        });
+      }
+
+      // Continuous periodic mountain/hill functions for seamless parallax
+      function getFarMountainY(wx) {
+        return 468
+          + Math.sin(wx * 0.0031) * 44
+          + Math.cos(wx * 0.0067 + 1.2) * 26
+          + Math.sin(wx * 0.0135) * 11;
+      }
+
+      function getMidHillY(wx) {
+        return 544
+          + Math.sin(wx * 0.0046 + 0.8) * 24
+          + Math.cos(wx * 0.0096) * 14;
+      }
+
+      function getVillageHillY(wx) {
+        if (state.mode === "static") {
+          return 618 + Math.sin(wx * 0.0045 + 0.6) * 14 - Math.cos(wx * 0.009) * 6;
+        }
+        return 620 + Math.sin(wx * 0.0042) * 14 + Math.cos(wx * 0.0088) * 7;
+      }
+
+      function drawSkyAndAurora(ctx, t) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, "#030712");
+        skyGrad.addColorStop(0.28, "#091532");
+        skyGrad.addColorStop(0.62, "#122952");
+        skyGrad.addColorStop(1, "#1e3a67");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Aurora Borealis curtains
+        const curtains = [
+          { baseY: 165, amp: 28, freq: 0.0042, speed: 0.24, c1: "rgba(52, 211, 153, 0.16)", c2: "rgba(16, 185, 129, 0)" },
+          { baseY: 205, amp: 24, freq: 0.0056, speed: -0.19, c1: "rgba(56, 189, 248, 0.13)", c2: "rgba(56, 189, 248, 0)" },
+          { baseY: 140, amp: 22, freq: 0.0035, speed: 0.15, c1: "rgba(167, 139, 250, 0.10)", c2: "rgba(167, 139, 250, 0)" }
+        ];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const c of curtains) {
+          const grad = ctx.createLinearGradient(0, c.baseY - 95, 0, c.baseY + 85);
+          grad.addColorStop(0, c.c2);
+          grad.addColorStop(0.45, c.c1);
+          grad.addColorStop(1, c.c2);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, c.baseY + 95);
+          for (let x = 0; x <= W; x += 32) {
+            const y = c.baseY + Math.sin(x * c.freq + t * c.speed) * c.amp + Math.cos(x * 0.0021 - t * 0.12) * 14;
+            ctx.lineTo(x, y - 65);
+          }
+          for (let x = W; x >= 0; x -= 32) {
+            const y = c.baseY + Math.sin(x * c.freq + t * c.speed) * c.amp + Math.cos(x * 0.0021 - t * 0.12) * 14;
+            ctx.lineTo(x, y + 68);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawStarsAndMoon(ctx, t) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        for (const s of stars) {
+          let sx = (s.x - offset * s.speedFactor) % W;
+          if (sx < 0) sx += W;
+          const twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.freq + s.phase));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.sparkle && twinkle > 0.78) {
+            const arm = s.r * 3.1 * twinkle;
+            ctx.strokeStyle = s.tint;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(sx - arm, s.y);
+            ctx.lineTo(sx + arm, s.y);
+            ctx.moveTo(sx, s.y - arm);
+            ctx.lineTo(sx, s.y + arm);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Shooting stars
+        for (const st of shootingStars) {
+          const p = st.life / st.maxLife;
+          const fade = Math.sin(p * Math.PI);
+          const mag = Math.hypot(st.vx, st.vy);
+          const tailX = st.x - (st.vx / mag) * st.len;
+          const tailY = st.y - (st.vy / mag) * st.len;
+          const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 250, 224, ${0.92 * fade})`);
+          grad.addColorStop(1, "rgba(255, 250, 224, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.1;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        }
+
+        // Full Moon (x=965, y=152, r=58)
+        const mx = 965;
+        const my = 152;
+        const mr = 58;
+
+        const halo = ctx.createRadialGradient(mx, my, mr * 0.75, mx, my, mr * 4.2);
+        halo.addColorStop(0, "rgba(255, 246, 206, 0.34)");
+        halo.addColorStop(0.35, "rgba(236, 217, 175, 0.13)");
+        halo.addColorStop(1, "rgba(20, 42, 82, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        const moonBody = ctx.createRadialGradient(mx - 14, my - 16, 8, mx, my, mr);
+        moonBody.addColorStop(0, "#fffdf2");
+        moonBody.addColorStop(0.75, "#f7e8c0");
+        moonBody.addColorStop(1, "#dec893");
+        ctx.fillStyle = moonBody;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle crater shading
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = "rgba(182, 156, 108, 0.22)";
+        const craters = [
+          [-18, -14, 13], [16, -20, 9], [22, 14, 15],
+          [-10, 20, 11], [2, -4, 7], [-28, 8, 8]
+        ];
+        for (const [cx, cy, cr] of craters) {
+          ctx.beginPath();
+          ctx.arc(mx + cx, my + cy, cr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawMountainsAndForest(ctx) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        // Far Snowy Mountains (parallax 0.12)
+        const farShift = offset * 0.12;
+        const mGrad = ctx.createLinearGradient(0, 390, 0, 610);
+        mGrad.addColorStop(0, "#233d6b");
+        mGrad.addColorStop(1, "#122344");
+        ctx.fillStyle = mGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 16) {
+          ctx.lineTo(x, getFarMountainY(x + farShift));
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Moonlit right-facing snow ridges on mountains
+        ctx.strokeStyle = "rgba(218, 232, 255, 0.26)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 16) {
+          const y = getFarMountainY(x + farShift);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Mid Evergreen Hills (parallax 0.34)
+        const midShift = offset * 0.34;
+        const hGrad = ctx.createLinearGradient(0, 500, 0, H);
+        hGrad.addColorStop(0, "#102844");
+        hGrad.addColorStop(1, "#0a172b");
+        ctx.fillStyle = hGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 14) {
+          ctx.lineTo(x, getMidHillY(x + midShift));
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Silhouette pine ridge along mid hills
+        const step = 34;
+        const firstIdx = Math.floor(midShift / step) - 1;
+        const count = Math.ceil(W / step) + 3;
+        ctx.fillStyle = "#0b1d34";
+        for (let i = 0; i < count; i++) {
+          const wx = (firstIdx + i) * step;
+          const sx = wx - midShift;
+          const hash = Math.abs(Math.sin((firstIdx + i) * 12.9898) * 43758.5453) % 1;
+          if (hash < 0.28) continue;
+          const baseY = getMidHillY(wx) + 6;
+          const th = 22 + hash * 28;
+          const tw = 9 + hash * 8;
+          ctx.beginPath();
+          ctx.moveTo(sx, baseY - th);
+          ctx.lineTo(sx - tw, baseY);
+          ctx.lineTo(sx + tw, baseY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Soft valley mist separating mountains from village
+        const mistGrad = ctx.createLinearGradient(0, 540, 0, 645);
+        mistGrad.addColorStop(0, "rgba(130, 175, 225, 0)");
+        mistGrad.addColorStop(0.55, "rgba(155, 195, 240, 0.14)");
+        mistGrad.addColorStop(1, "rgba(155, 195, 240, 0)");
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, 540, W, 105);
+      }
+
+      function drawSnowflakes(ctx, flakes, t) {
+        for (const f of flakes) {
+          ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x + Math.sin(t * 1.4 + f.swayPhase) * 4, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function emitStardust(dt) {
+        if (state.rigX < -200 || state.rigX > W + 160) return;
+
+        // Sleigh runner tail local (-105, 36) transformed to world/screen
+        const rad = (state.rigAngle * Math.PI) / 180;
+        const lx = -105 * state.rigScale;
+        const ly = 36 * state.rigScale;
+        const emitX = state.rigX + lx * Math.cos(rad) - ly * Math.sin(rad);
+        const emitY = state.rigY + lx * Math.sin(rad) + ly * Math.cos(rad);
+
+        // Also a delicate trail from Rudolph's trail / front runner
+        const rate = 62 * dt;
+        const count = Math.floor(rate) + (Math.random() < (rate % 1) ? 1 : 0);
+        const colors = ["#fff7c2", "#ffd166", "#f4b942", "#e0f2fe"];
+
+        for (let i = 0; i < count; i++) {
+          const backSpeed = state.mode === "parallax" ? rand(135, 210) : rand(80, 150);
+          stardust.push({
+            x: emitX + rand(-8, 6),
+            y: emitY + rand(-9, 7),
+            vx: -backSpeed,
+            vy: rand(-20, 24),
+            r: rand(1.3, 3.3),
+            life: 0,
+            maxLife: rand(0.65, 1.45),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            twinkle: rand(0, Math.PI * 2)
+          });
+        }
+      }
+
+      function drawStardust(ctx, t) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const p of stardust) {
+          const prog = p.life / p.maxLife;
+          const alpha = (1 - prog) * (0.6 + 0.4 * Math.sin(t * 14 + p.twinkle));
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = p.color;
+          const r = p.r * (1 - prog * 0.45);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r > 1.7) {
+            ctx.fillRect(p.x - r * 1.9, p.y - 0.5, r * 3.8, 1);
+            ctx.fillRect(p.x - 0.5, p.y - r * 1.9, 1, r * 3.8);
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. VILLAGE ARCHITECTURE, TREES, LAMPS & GIFTS (Foreground Canvas)
+      // =========================================================================
+      const HOUSE_PALETTES = [
+        { wall: "#5b3b34", wallShade: "#432a25", roof: "#6f2226", trim: "#d8b48a" }, // Timber warm brown
+        { wall: "#7c3f38", wallShade: "#5d2d28", roof: "#3b4259", trim: "#e6cbb0" }, // Classic brick
+        { wall: "#48566b", wallShade: "#333e4f", roof: "#273042", trim: "#cbd5e1" }, // Slate townhouse
+        { wall: "#6c482c", wallShade: "#50341f", roof: "#284b3e", trim: "#d9b793" }, // Cozy pine cabin
+        { wall: "#827462", wallShade: "#635748", roof: "#5b2126", trim: "#f1e3cf" }, // Cream gambrel
+        { wall: "#656d7d", wallShade: "#4b5260", roof: "#28354f", trim: "#e5d5bf" }  // Stone chapel
+      ];
+
+      const GIFT_STYLES = [
+        { box: "#dc2626", ribbon: "#fde047" },
+        { box: "#16a34a", ribbon: "#f8fafc" },
+        { box: "#2563eb", ribbon: "#facc15" },
+        { box: "#9333ea", ribbon: "#fcd34d" },
+        { box: "#d97706", ribbon: "#fef2f2" }
+      ];
+
+      const houses = [];
+      const props = []; // Trees & streetlamps
+      const activeGifts = [];
+      const bursts = [];
+      const smokePuffs = [];
+      let nextHouseWorldX = 120;
+      let nextHouseStyleCursor = 0;
+
+      function createHouse(worldX, styleIdx, customScale = 1) {
+        const style = styleIdx % 6;
+        const pal = HOUSE_PALETTES[style];
+        const baseY = getVillageHillY(worldX) + 10;
+
+        let width = 104 * customScale;
+        let wallH = 54 * customScale;
+        let roofH = 42 * customScale;
+        let chimneyOffsetX = 24 * customScale;
+
+        if (style === 2) {
+          width = 86 * customScale;
+          wallH = 74 * customScale;
+          roofH = 40 * customScale;
+          chimneyOffsetX = -22 * customScale;
+        } else if (style === 4) {
+          width = 112 * customScale;
+          wallH = 52 * customScale;
+          roofH = 48 * customScale;
+          chimneyOffsetX = 28 * customScale;
+        } else if (style === 5) {
+          width = 106 * customScale;
+          wallH = 60 * customScale;
+          roofH = 58 * customScale;
+          chimneyOffsetX = -26 * customScale;
+        }
+
+        const chimneyH = 22 * customScale;
+        const chimneyTopOffsetY = wallH + roofH * 0.62 + chimneyH;
+
+        return {
+          worldX,
+          baseY,
+          width,
+          wallH,
+          roofH,
+          chimneyH,
+          chimneyOffsetX,
+          chimneyTopOffsetY,
+          chimneyWorldX: worldX + chimneyOffsetX,
+          chimneyTopY: baseY - chimneyTopOffsetY,
+          style,
+          pal,
+          targeted: false,
+          delivered: false,
+          glowProgress: 0,
+          smokeTimer: rand(0, 0.5)
+        };
+      }
+
+      function addSceneryBetween(xStart, xEnd) {
+        const mid = (xStart + xEnd) * 0.5;
+        if (xEnd - xStart > 95) {
+          props.push({
+            type: "tree",
+            worldX: mid - 18,
+            baseY: getVillageHillY(mid - 18) + 8,
+            height: rand(46, 68),
+            decorated: Math.random() < 0.65,
+            phase: rand(0, Math.PI * 2)
+          });
+          if (Math.random() < 0.72) {
+            props.push({
+              type: "lamp",
+              worldX: mid + 24,
+              baseY: getVillageHillY(mid + 24) + 8,
+              height: 44
+            });
+          }
+        }
+      }
+
+      function buildParallaxVillage() {
+        houses.length = 0;
+        props.length = 0;
+        nextHouseWorldX = 110;
+        while (nextHouseWorldX < state.worldOffset + W + 320) {
+          const h = createHouse(nextHouseWorldX, nextHouseStyleCursor++, rand(0.92, 1.08));
+          houses.push(h);
+          const gap = rand(180, 240);
+          addSceneryBetween(nextHouseWorldX + h.width * 0.45, nextHouseWorldX + gap - h.width * 0.45);
+          nextHouseWorldX += gap;
+        }
+      }
+
+      function buildStaticVillage() {
+        houses.length = 0;
+        props.length = 0;
+        const specs = [
+          { x: 132, style: 0, scale: 0.98 },
+          { x: 320, style: 1, scale: 1.0 },
+          { x: 558, style: 2, scale: 0.96 },
+          { x: 710, style: 3, scale: 1.0 },
+          { x: 900, style: 4, scale: 0.98 },
+          { x: 1134, style: 5, scale: 0.95 }
+        ];
+        for (const s of specs) {
+          houses.push(createHouse(s.x, s.style, s.scale));
+        }
+        // Composed postcard trees & lamps
+        const staticProps = [
+          { type: "tree", worldX: 46, height: 64, decorated: false, phase: 0.4 },
+          { type: "lamp", worldX: 228, height: 46 },
+          { type: "tree", worldX: 432, height: 74, decorated: true, phase: 1.2 },
+          { type: "lamp", worldX: 465, height: 46 },
+          { type: "tree", worldX: 625, height: 58, decorated: true, phase: 2.3 },
+          { type: "lamp", worldX: 808, height: 46 },
+          { type: "tree", worldX: 1015, height: 68, decorated: true, phase: 3.1 },
+          { type: "tree", worldX: 1230, height: 62, decorated: false, phase: 0.9 }
+        ];
+        for (const p of staticProps) {
+          props.push({
+            ...p,
+            baseY: getVillageHillY(p.worldX) + 8
+          });
+        }
+      }
+
+      function updateParallaxVillage() {
+        // Recycle off-screen houses
+        while (houses.length && houses[0].worldX - state.worldOffset < -260) {
+          houses.shift();
+        }
+        while (props.length && props[0].worldX - state.worldOffset < -220) {
+          props.shift();
+        }
+        while (nextHouseWorldX < state.worldOffset + W + 320) {
+          const h = createHouse(nextHouseWorldX, nextHouseStyleCursor++, rand(0.92, 1.08));
+          houses.push(h);
+          const gap = rand(180, 240);
+          addSceneryBetween(nextHouseWorldX + h.width * 0.45, nextHouseWorldX + gap - h.width * 0.45);
+          nextHouseWorldX += gap;
+        }
+      }
+
+      function drawBackSnowHill(ctx) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        // Back snow hill ridge
+        const backGrad = ctx.createLinearGradient(0, 595, 0, H);
+        backGrad.addColorStop(0, "#b7cde8");
+        backGrad.addColorStop(0.45, "#87a3c7");
+        backGrad.addColorStop(1, "#4e678c");
+        ctx.fillStyle = backGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 14) {
+          ctx.lineTo(x, getVillageHillY(x + offset));
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp moonlit snow crest
+        ctx.strokeStyle = "rgba(241, 248, 255, 0.72)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 14) {
+          const y = getVillageHillY(x + offset);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawForegroundSnowDrift(ctx) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        // Foreground soft snow drift below houses & above letterbox
+        const fgGrad = ctx.createLinearGradient(0, 650, 0, H);
+        fgGrad.addColorStop(0, "#d8e6f8");
+        fgGrad.addColorStop(0.5, "#a6c0de");
+        fgGrad.addColorStop(1, "#6b85a8");
+        ctx.fillStyle = fgGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W; x += 16) {
+          const wx = x + offset * 1.08;
+          const y = 662 + Math.sin(wx * 0.0061 + 1.4) * 6 + Math.cos(wx * 0.011) * 3;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawWindow(ctx, x, y, w, h, glow, arched = false) {
+        ctx.save();
+        if (glow > 0.05) {
+          ctx.shadowColor = `rgba(255, 194, 86, ${0.85 * glow})`;
+          ctx.shadowBlur = 16 * glow;
+        }
+
+        // Blend from sleepy midnight blue (#182848) to warm hearth amber (#ffd479)
+        const r = Math.round(24 + (255 - 24) * glow);
+        const g = Math.round(40 + (212 - 40) * glow);
+        const b = Math.round(72 + (116 - 72) * glow);
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+
+        ctx.beginPath();
+        if (arched) {
+          ctx.moveTo(x, y + h);
+          ctx.lineTo(x, y + w * 0.5);
+          ctx.arc(x + w * 0.5, y + w * 0.5, w * 0.5, Math.PI, 0, false);
+          ctx.lineTo(x + w, y + h);
+          ctx.closePath();
+        } else {
+          ctx.roundRect(x, y, w, h, 2);
+        }
+        ctx.fill();
+        ctx.restore();
+
+        // Window frame & panes
+        ctx.strokeStyle = "#33221a";
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x, y, w, h);
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.5, y);
+        ctx.lineTo(x + w * 0.5, y + h);
+        ctx.moveTo(x, y + h * 0.5);
+        ctx.lineTo(x + w, y + h * 0.5);
+        ctx.stroke();
+      }
+
+      function drawHouse(ctx, h, t) {
+        const sx = h.worldX - (state.mode === "parallax" ? state.worldOffset : 0);
+        if (sx < -160 || sx > W + 160) return;
+
+        const base = h.baseY;
+        const left = sx - h.width * 0.5;
+        const right = sx + h.width * 0.5;
+        const topWall = base - h.wallH;
+        const peakY = topWall - h.roofH;
+        const glow = h.glowProgress;
+
+        // Warm snow reflection beneath house when delivered
+        if (glow > 0.04) {
+          const halo = ctx.createRadialGradient(sx, base + 2, 4, sx, base + 2, h.width * 0.88);
+          halo.addColorStop(0, `rgba(255, 198, 92, ${0.36 * glow})`);
+          halo.addColorStop(1, "rgba(255, 198, 92, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.ellipse(sx, base + 4, h.width * 0.88, 22, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Chimney (drawn behind roof ridge)
+        const chimX = sx + h.chimneyOffsetX;
+        const chimTop = h.chimneyTopY;
+        const chimW = 16;
+        ctx.fillStyle = "#5c2724";
+        ctx.fillRect(chimX - chimW * 0.5, chimTop, chimW, base - h.wallH - chimTop + 6);
+        // Brick cap + snow puff on chimney
+        ctx.fillStyle = "#3f1a18";
+        ctx.fillRect(chimX - chimW * 0.62, chimTop, chimW * 1.24, 5);
+        ctx.fillStyle = "#eef6ff";
+        ctx.beginPath();
+        ctx.ellipse(chimX, chimTop, chimW * 0.62, 3.2, 0, Math.PI, 0);
+        ctx.fill();
+
+        // House wall
+        const wallGrad = ctx.createLinearGradient(left, topWall, right, base);
+        wallGrad.addColorStop(0, h.pal.wall);
+        wallGrad.addColorStop(1, h.pal.wallShade);
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(left, topWall, h.width, h.wallH);
+
+        // Style-specific facade details
+        if (h.style === 0) {
+          // Timber beams
+          ctx.strokeStyle = h.pal.trim;
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(left + 2, topWall + 2, h.width - 4, h.wallH - 4);
+          ctx.beginPath();
+          ctx.moveTo(left + 12, topWall);
+          ctx.lineTo(left + 12, base);
+          ctx.moveTo(right - 12, topWall);
+          ctx.lineTo(right - 12, base);
+          ctx.stroke();
+        } else if (h.style === 3) {
+          // Horizontal cabin log lines
+          ctx.strokeStyle = "rgba(35, 18, 10, 0.32)";
+          ctx.lineWidth = 1.2;
+          for (let ly = topWall + 9; ly < base - 4; ly += 9) {
+            ctx.beginPath();
+            ctx.moveTo(left, ly);
+            ctx.lineTo(right, ly);
+            ctx.stroke();
+          }
+        }
+
+        // Wooden door + festive wreath
+        const doorW = 16;
+        const doorH = 26;
+        const doorX = sx - doorW * 0.5;
+        const doorY = base - doorH;
+        ctx.fillStyle = "#3e2217";
+        ctx.beginPath();
+        ctx.roundRect(doorX, doorY, doorW, doorH, [4, 4, 0, 0]);
+        ctx.fill();
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(doorX + doorW - 4, doorY + doorH * 0.55, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (h.style === 0 || h.style === 3) {
+          ctx.strokeStyle = "#166534";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(sx, doorY + 8, 4.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(sx, doorY + 12, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Windows per style
+        if (h.style === 2) {
+          drawWindow(ctx, left + 14, topWall + 14, 18, 22, glow, true);
+          drawWindow(ctx, right - 32, topWall + 14, 18, 22, glow, true);
+          drawWindow(ctx, left + 14, topWall + 46, 16, 18, glow, false);
+          drawWindow(ctx, right - 30, topWall + 46, 16, 18, glow, false);
+        } else if (h.style === 5) {
+          drawWindow(ctx, left + 14, topWall + 22, 17, 24, glow, true);
+          drawWindow(ctx, right - 31, topWall + 22, 17, 24, glow, true);
+        } else {
+          drawWindow(ctx, left + 14, topWall + 16, 18, 18, glow, false);
+          drawWindow(ctx, right - 32, topWall + 16, 18, 18, glow, false);
+        }
+
+        // Roof shape per style
+        ctx.fillStyle = h.pal.roof;
+        ctx.beginPath();
+        if (h.style === 4) {
+          // Gambrel winter roof
+          ctx.moveTo(left - 8, topWall + 2);
+          ctx.lineTo(left + h.width * 0.16, topWall - h.roofH * 0.62);
+          ctx.lineTo(sx, peakY);
+          ctx.lineTo(right - h.width * 0.16, topWall - h.roofH * 0.62);
+          ctx.lineTo(right + 8, topWall + 2);
+        } else if (h.style === 5) {
+          // Chapel steep spire
+          ctx.moveTo(left - 7, topWall + 2);
+          ctx.lineTo(sx - 18, topWall - h.roofH * 0.45);
+          ctx.lineTo(sx, peakY - 12);
+          ctx.lineTo(sx + 18, topWall - h.roofH * 0.45);
+          ctx.lineTo(right + 7, topWall + 2);
+        } else {
+          ctx.moveTo(left - 9, topWall + 3);
+          ctx.lineTo(sx, peakY);
+          ctx.lineTo(right + 9, topWall + 3);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Thick white snow blanket on roof
+        ctx.strokeStyle = "#eff6ff";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        if (h.style === 4) {
+          ctx.moveTo(left - 9, topWall + 1);
+          ctx.lineTo(left + h.width * 0.16, topWall - h.roofH * 0.62);
+          ctx.lineTo(sx, peakY);
+          ctx.lineTo(right - h.width * 0.16, topWall - h.roofH * 0.62);
+          ctx.lineTo(right + 9, topWall + 1);
+        } else if (h.style === 5) {
+          ctx.moveTo(left - 8, topWall + 1);
+          ctx.lineTo(sx - 18, topWall - h.roofH * 0.45);
+          ctx.lineTo(sx, peakY - 12);
+          ctx.lineTo(sx + 18, topWall - h.roofH * 0.45);
+          ctx.lineTo(right + 8, topWall + 1);
+        } else {
+          ctx.moveTo(left - 10, topWall + 2);
+          ctx.lineTo(sx, peakY);
+          ctx.lineTo(right + 10, topWall + 2);
+        }
+        ctx.stroke();
+
+        // Dormer or Clock face detail
+        if (h.style === 1) {
+          drawWindow(ctx, sx - 8, topWall - h.roofH * 0.44, 16, 15, glow, true);
+        } else if (h.style === 5) {
+          ctx.fillStyle = glow > 0.2 ? "#ffe8a3" : "#cbd5e1";
+          ctx.beginPath();
+          ctx.arc(sx, topWall - h.roofH * 0.46, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(sx, topWall - h.roofH * 0.46);
+          ctx.lineTo(sx, topWall - h.roofH * 0.46 - 5);
+          ctx.moveTo(sx, topWall - h.roofH * 0.46);
+          ctx.lineTo(sx + 4, topWall - h.roofH * 0.46 + 1);
+          ctx.stroke();
+        }
+
+        // Delicate eaves icicles
+        ctx.fillStyle = "rgba(219, 238, 255, 0.72)";
+        for (let ix = left - 2; ix <= right + 2; ix += 14) {
+          const ih = 4 + ((Math.abs(ix * 13) % 5));
+          ctx.beginPath();
+          ctx.moveTo(ix - 2, topWall + 4);
+          ctx.lineTo(ix + 2, topWall + 4);
+          ctx.lineTo(ix, topWall + 4 + ih);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function drawProp(ctx, p, t) {
+        const sx = p.worldX - (state.mode === "parallax" ? state.worldOffset : 0);
+        if (sx < -80 || sx > W + 80) return;
+
+        if (p.type === "tree") {
+          const base = p.baseY;
+          const th = p.height;
+          // Trunk
+          ctx.fillStyle = "#3f2618";
+          ctx.fillRect(sx - 4, base - 10, 8, 12);
+
+          // 3 tiered evergreen boughs
+          const tiers = [
+            { y0: base - 8, h: th * 0.46, w: th * 0.38 },
+            { y0: base - th * 0.36, h: th * 0.42, w: th * 0.30 },
+            { y0: base - th * 0.64, h: th * 0.38, w: th * 0.21 }
+          ];
+          for (const tr of tiers) {
+            ctx.fillStyle = "#143c2f";
+            ctx.beginPath();
+            ctx.moveTo(sx, tr.y0 - tr.h);
+            ctx.lineTo(sx - tr.w, tr.y0);
+            ctx.lineTo(sx + tr.w, tr.y0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Snow rim on bough
+            ctx.strokeStyle = "#e2efff";
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(sx - tr.w * 0.75, tr.y0 - tr.h * 0.25);
+            ctx.lineTo(sx, tr.y0 - tr.h);
+            ctx.lineTo(sx + tr.w * 0.75, tr.y0 - tr.h * 0.25);
+            ctx.stroke();
+          }
+
+          if (p.decorated) {
+            const bulbColors = ["#facc15", "#ef4444", "#38bdf8", "#fde047", "#fb7185"];
+            for (let b = 0; b < 5; b++) {
+              const frac = 0.2 + b * 0.15;
+              const bx = sx + Math.sin(b * 2.4 + p.phase) * (th * 0.22 * (1 - frac));
+              const by = base - 12 - th * frac * 0.85;
+              const blink = 0.5 + 0.5 * Math.sin(t * 4.2 + b * 1.4 + p.phase);
+              ctx.globalAlpha = 0.45 + 0.55 * blink;
+              ctx.fillStyle = bulbColors[b];
+              ctx.beginPath();
+              ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Little star on top
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.arc(sx, base - th - 2, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (p.type === "lamp") {
+          const base = p.baseY;
+          const topY = base - p.height;
+
+          // Warm lantern halo
+          const glow = ctx.createRadialGradient(sx, topY, 2, sx, topY, 34);
+          glow.addColorStop(0, "rgba(255, 224, 130, 0.55)");
+          glow.addColorStop(1, "rgba(255, 190, 70, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sx, topY, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Post
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, base);
+          ctx.lineTo(sx, topY + 5);
+          ctx.stroke();
+
+          // Lantern head
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(sx - 3.5, topY - 4, 7, 9);
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.moveTo(sx - 5.5, topY - 4);
+          ctx.lineTo(sx, topY - 9);
+          ctx.lineTo(sx + 5.5, topY - 4);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // Smoke & Chimney Bursts
+      function updateSmoke(dt) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+        for (const h of houses) {
+          const sx = h.chimneyWorldX - offset;
+          if (sx < -80 || sx > W + 80) continue;
+          h.smokeTimer -= dt;
+          if (h.smokeTimer <= 0) {
+            h.smokeTimer = rand(0.24, 0.42);
+            smokePuffs.push({
+              worldX: h.chimneyWorldX + rand(-3, 3),
+              y: h.chimneyTopY - 2,
+              vx: state.mode === "parallax" ? rand(-24, -8) : rand(-12, 8),
+              vy: rand(-26, -16),
+              r: rand(3.5, 6.5),
+              life: 0,
+              maxLife: rand(1.4, 2.2),
+              warm: h.delivered
+            });
+          }
+        }
+
+        for (let i = smokePuffs.length - 1; i >= 0; i--) {
+          const s = smokePuffs[i];
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            smokePuffs.splice(i, 1);
+            continue;
+          }
+          s.worldX += s.vx * dt;
+          s.y += s.vy * dt;
+          s.r += 5.5 * dt;
+        }
+      }
+
+      function drawSmoke(ctx) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+        for (const s of smokePuffs) {
+          const sx = s.worldX - offset;
+          const p = s.life / s.maxLife;
+          const alpha = Math.sin(p * Math.PI) * (s.warm ? 0.34 : 0.22);
+          ctx.fillStyle = s.warm
+            ? `rgba(255, 232, 185, ${alpha})`
+            : `rgba(205, 222, 245, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =========================================================================
+      // 5. GIFT DELIVERY PHYSICS & IMPACT CELEBRATION
+      // =========================================================================
+      function getLaunchOrigin() {
+        const rad = (state.rigAngle * Math.PI) / 180;
+        // Release from the sleigh rim below Santa so gifts never cross his face
+        const lx = -20 * state.rigScale;
+        const ly = 12 * state.rigScale;
+        return {
+          x: state.rigX + lx * Math.cos(rad) - ly * Math.sin(rad),
+          y: state.rigY + lx * Math.sin(rad) + ly * Math.cos(rad)
+        };
+      }
+
+      function checkGiftLaunches() {
+        if (state.mode === "static" && (state.passPhase !== "flying" || state.rigX < -80 || state.rigX > W - 20)) {
+          return;
+        }
+        const origin = getLaunchOrigin();
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        for (const h of houses) {
+          if (h.targeted || h.delivered) continue;
+          const chimneyScreenX = h.chimneyWorldX - offset;
+          const minLead = state.mode === "parallax" ? 35 : 55;
+          const maxLead = state.mode === "parallax" ? 125 : 145;
+
+          if (chimneyScreenX >= origin.x + minLead && chimneyScreenX <= origin.x + maxLead) {
+            h.targeted = true;
+            state.throwTimer = 0.45;
+            state.sackBounce = 1;
+
+            activeGifts.push({
+              targetHouse: h,
+              startWorldX: origin.x + offset,
+              startY: origin.y,
+              duration: state.mode === "parallax" ? 1.32 : 1.25,
+              elapsed: 0,
+              rot: rand(-0.4, 0.4),
+              rotSpeed: rand(-4.2, 4.2),
+              style: GIFT_STYLES[Math.floor(Math.random() * GIFT_STYLES.length)],
+              trail: []
+            });
+          }
+        }
+      }
+
+      function spawnDeliveryBurst(house) {
+        const colors = ["#fff4b8", "#ffd166", "#f4b942", "#fca5a5", "#ffffff"];
+        for (let i = 0; i < 22; i++) {
+          const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05);
+          const spd = rand(55, 175);
+          bursts.push({
+            kind: "spark",
+            worldX: house.chimneyWorldX,
+            y: house.chimneyTopY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            r: rand(1.6, 3.6),
+            life: 0,
+            maxLife: rand(0.55, 1.05),
+            color: colors[i % colors.length]
+          });
+        }
+        bursts.push({
+          kind: "ring",
+          worldX: house.chimneyWorldX,
+          y: house.chimneyTopY,
+          life: 0,
+          maxLife: 0.72,
+          maxR: 38
+        });
+      }
+
+      function updateGiftsAndBursts(dt) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        for (let i = activeGifts.length - 1; i >= 0; i--) {
+          const g = activeGifts[i];
+          g.elapsed += dt;
+          const u = Math.min(g.elapsed / g.duration, 1);
+
+          const dragCurve = 1 - Math.pow(1 - u, 1.45);
+          const worldX = g.startWorldX + (g.targetHouse.chimneyWorldX - g.startWorldX) * dragCurve;
+          const T = g.duration;
+          const tNow = u * T;
+          const vy0 = 35;
+          const grav = (2 * (g.targetHouse.chimneyTopY - g.startY - vy0 * T)) / (T * T);
+          const y = g.startY + vy0 * tNow + 0.5 * grav * tNow * tNow;
+
+          g.currWorldX = worldX;
+          g.currY = y;
+          g.rot += g.rotSpeed * dt;
+
+          // Trailing sparkle mote
+          g.trail.push({
+            worldX: worldX + rand(-3, 3),
+            y: y + rand(-3, 3),
+            life: 0,
+            maxLife: 0.42
+          });
+          for (let j = g.trail.length - 1; j >= 0; j--) {
+            g.trail[j].life += dt;
+            if (g.trail[j].life >= g.trail[j].maxLife) {
+              g.trail.splice(j, 1);
+            }
+          }
+
+          if (u >= 1) {
+            g.targetHouse.delivered = true;
+            state.deliveredCount += 1;
+            giftCounterEl.textContent = String(state.deliveredCount);
+            spawnDeliveryBurst(g.targetHouse);
+            if (state.soundOn) {
+              playGiftChime();
+            }
+            activeGifts.splice(i, 1);
+          }
+        }
+
+        // House glow progress ramp
+        for (const h of houses) {
+          if (h.delivered && h.glowProgress < 1) {
+            h.glowProgress = Math.min(1, h.glowProgress + dt * 1.15);
+          } else if (!h.delivered && h.glowProgress > 0) {
+            h.glowProgress = Math.max(0, h.glowProgress - dt * 0.9);
+          }
+        }
+
+        // Update impact bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.life += dt;
+          if (b.life >= b.maxLife) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          if (b.kind === "spark") {
+            b.worldX += b.vx * dt;
+            b.y += b.vy * dt;
+            b.vy += 170 * dt;
+          }
+        }
+
+        // Remove unused reference lint
+        void offset;
+      }
+
+      function drawGiftsAndBursts(ctx) {
+        const offset = state.mode === "parallax" ? state.worldOffset : 0;
+
+        // Draw falling gifts & trails
+        for (const g of activeGifts) {
+          // Sparkle trail
+          for (const tr of g.trail) {
+            const p = tr.life / tr.maxLife;
+            ctx.fillStyle = `rgba(255, 224, 130, ${(1 - p) * 0.75})`;
+            ctx.beginPath();
+            ctx.arc(tr.worldX - offset, tr.y, 2.6 * (1 - p), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const sx = g.currWorldX - offset;
+          const sy = g.currY;
+
+          // Subtle golden aura
+          const aura = ctx.createRadialGradient(sx, sy, 2, sx, sy, 22);
+          aura.addColorStop(0, "rgba(255, 226, 135, 0.55)");
+          aura.addColorStop(1, "rgba(255, 226, 135, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wrapped gift box
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(g.rot);
+          ctx.fillStyle = g.style.box;
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(-8, -8, 16, 16, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = g.style.ribbon;
+          ctx.fillRect(-1.8, -8, 3.6, 16);
+          ctx.fillRect(-8, -1.8, 16, 3.6);
+          // Ribbon bow on top
+          ctx.beginPath();
+          ctx.arc(-2.5, -9, 2.4, 0, Math.PI * 2);
+          ctx.arc(2.5, -9, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Draw delivery chimney bursts
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const b of bursts) {
+          const sx = b.worldX - offset;
+          const p = b.life / b.maxLife;
+          if (b.kind === "spark") {
+            const alpha = 1 - p;
+            ctx.fillStyle = b.color;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(sx, b.y, b.r * (1 - p * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (b.kind === "ring") {
+            const radius = 6 + p * b.maxR;
+            ctx.strokeStyle = `rgba(255, 220, 128, ${(1 - p) * 0.78})`;
+            ctx.lineWidth = 2.4 * (1 - p);
+            ctx.beginPath();
+            ctx.arc(sx, b.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. RIG & REINDEER SVG ANIMATION UPDATE
+      // =========================================================================
+      function updateRigMotion(dt) {
+        const t = state.simTime;
+
+        if (state.mode === "parallax") {
+          state.worldOffset += VILLAGE_SPEED * dt;
+          state.rigX += (370 - state.rigX) * Math.min(1, dt * 6);
+          const targetY = 225 + Math.sin(t * 1.65) * 14;
+          state.rigY += (targetY - state.rigY) * Math.min(1, dt * 8);
+          state.rigAngle = Math.cos(t * 1.65) * 2.6;
+          state.rigScale = 1.0;
+        } else {
+          // Static camera mode: sweep Santa across the starry sky & moon
+          if (state.passPhase === "flying") {
+            state.passProgress += dt / 10.5;
+            const p = Math.min(state.passProgress, 1);
+            state.rigX = -380 + p * 1920;
+            const arcY = 248 - Math.sin(p * Math.PI) * 68;
+            state.rigY = arcY + Math.sin(t * 2.4) * 7;
+            // Derivative of arc for subtle flight pitch
+            const dyDp = -Math.cos(p * Math.PI) * 68 * Math.PI;
+            const pitchFromArc = Math.atan2(dyDp, 1920) * (180 / Math.PI);
+            state.rigAngle = pitchFromArc + Math.cos(t * 2.4) * 1.6;
+            state.rigScale = 0.92;
+
+            if (p >= 1 && activeGifts.length === 0) {
+              state.passPhase = "admire";
+              state.phaseTimer = 0;
+            }
+          } else if (state.passPhase === "admire") {
+            state.phaseTimer += dt;
+            if (state.phaseTimer >= 2.6) {
+              state.passPhase = "resetting";
+              state.phaseTimer = 0;
+              for (const h of houses) {
+                h.delivered = false;
+                h.targeted = false;
+              }
+            }
+          } else if (state.passPhase === "resetting") {
+            state.phaseTimer += dt;
+            if (state.phaseTimer >= 1.1) {
+              state.passPhase = "flying";
+              state.passProgress = 0;
+              state.passCount += 1;
+            }
+          }
+        }
+
+        // Update throwing arm & sack bounce
+        if (state.throwTimer > 0) {
+          state.throwTimer = Math.max(0, state.throwTimer - dt);
+        }
+        if (state.sackBounce > 0) {
+          state.sackBounce = Math.max(0, state.sackBounce - dt * 3.2);
+        }
+
+        // Apply main SVG rig transform
+        sleighRig.setAttribute(
+          "transform",
+          `translate(${state.rigX.toFixed(2)} ${state.rigY.toFixed(2)}) rotate(${state.rigAngle.toFixed(2)}) scale(${state.rigScale.toFixed(3)})`
+        );
+
+        // Santa throwing arm arc
+        if (state.throwTimer > 0) {
+          const p = 1 - state.throwTimer / 0.45;
+          const armAngle = -Math.sin(p * Math.PI) * 98;
+          santaArm.setAttribute("transform", `rotate(${armAngle.toFixed(1)})`);
+        } else {
+          const idleSway = Math.sin(t * 2.2) * 4;
+          santaArm.setAttribute("transform", `rotate(${idleSway.toFixed(1)})`);
+        }
+
+        // Santa hat tail flutter
+        const hatFlutter = Math.sin(t * 6.5) * 6 + Math.cos(t * 10.2) * 2.5;
+        santaHatTip.setAttribute("transform", `translate(-25, -47) rotate(${hatFlutter.toFixed(1)})`);
+
+        // Sack bounce pulse
+        if (state.sackBounce > 0) {
+          const s = 1 + Math.sin(state.sackBounce * Math.PI) * 0.08;
+          giftSack.setAttribute("transform", `translate(-70, 12) scale(${s.toFixed(3)}) translate(70, -12)`);
+        } else {
+          giftSack.removeAttribute("transform");
+        }
+
+        // Animate 4 reindeer + track dynamic collars for reins
+        const backCollars = [];
+        const frontCollars = [];
+        for (const r of reindeerRefs) {
+          const p = t * 8.2 + r.spec.phaseOffset;
+          const bobY = Math.sin(p) * 5.2;
+          const pitch = Math.cos(p) * 4.4;
+          const frontAng = Math.sin(p) * 33 - 10;
+          const backAng = -Math.sin(p - 0.55) * 33 + 13;
+
+          r.mover.setAttribute(
+            "transform",
+            `translate(${r.spec.baseX} ${(r.spec.baseY + bobY).toFixed(2)}) rotate(${pitch.toFixed(2)}) scale(${r.spec.scale})`
+          );
+          r.frontLegs.setAttribute("transform", `rotate(${frontAng.toFixed(1)})`);
+          r.backLegs.setAttribute("transform", `rotate(${backAng.toFixed(1)})`);
+
+          if (r.noseHalo) {
+            const pulse = 0.72 + 0.28 * Math.sin(t * 5.2);
+            r.noseHalo.setAttribute("opacity", pulse.toFixed(2));
+          }
+
+          const cx = r.spec.baseX + 16 * r.spec.scale;
+          const cy = r.spec.baseY + bobY - 2 * r.spec.scale;
+          if (r.spec.isBack) backCollars.push({ x: cx, y: cy });
+          else frontCollars.push({ x: cx, y: cy });
+        }
+
+        // Update curved catenary reins from Santa's hand (+12, -13) & prow (+36, -5)
+        const handX = 13;
+        const handY = -13;
+        const sag = 7 + Math.sin(t * 3.1) * 2.2;
+
+        const b0 = backCollars[0];
+        const b1 = backCollars[1];
+        reinsBack.setAttribute(
+          "d",
+          `M${handX},${handY} Q${(handX + b0.x) * 0.5},${(handY + b0.y) * 0.5 + sag} ${b0.x.toFixed(1)},${b0.y.toFixed(1)} ` +
+          `Q${(b0.x + b1.x) * 0.5},${(b0.y + b1.y) * 0.5 + sag * 0.65} ${b1.x.toFixed(1)},${b1.y.toFixed(1)}`
+        );
+
+        const f0 = frontCollars[0];
+        const f1 = frontCollars[1];
+        reinsFront.setAttribute(
+          "d",
+          `M${handX},${handY + 1} Q${(handX + f0.x) * 0.5},${(handY + f0.y) * 0.5 + sag} ${f0.x.toFixed(1)},${f0.y.toFixed(1)} ` +
+          `Q${(f0.x + f1.x) * 0.5},${(f0.y + f1.y) * 0.5 + sag * 0.65} ${f1.x.toFixed(1)},${f1.y.toFixed(1)}`
+        );
+      }
+
+      // =========================================================================
+      // 7. OPTIONAL WEB AUDIO (Music Box + Delivery Bell Chime)
+      // =========================================================================
+      let audioCtx = null;
+      let musicTimerId = null;
+      let melodyStep = 0;
+      let chimeStep = 0;
+
+      // Gentle wintry pentatonic / major-7th music-box pattern
+      const MELODY_NOTES = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 783.99, 880.0, 659.25, 587.33, 523.25];
+      const CHIME_NOTES = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+
+      function playBellTone(freq, peakGain, duration) {
+        if (!audioCtx || audioCtx.state !== "running") return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        over.type = "triangle";
+        over.frequency.setValueAtTime(freq * 2, now);
+
+        const overGain = audioCtx.createGain();
+        overGain.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        over.start(now);
+        osc.stop(now + duration + 0.05);
+        over.stop(now + duration + 0.05);
+      }
+
+      function playGiftChime() {
+        const note = CHIME_NOTES[chimeStep % CHIME_NOTES.length];
+        chimeStep += 1;
+        playBellTone(note, 0.055, 0.75);
+      }
+
+      function startMusicLoop() {
+        stopMusicLoop();
+        if (!state.soundOn || !state.playing) return;
+        musicTimerId = window.setInterval(() => {
+          if (!state.soundOn || !state.playing) return;
+          const note = MELODY_NOTES[melodyStep % MELODY_NOTES.length];
+          melodyStep += 1;
+          playBellTone(note, 0.028, 0.9);
+        }, 560);
+      }
+
+      function stopMusicLoop() {
+        if (musicTimerId !== null) {
+          clearInterval(musicTimerId);
+          musicTimerId = null;
+        }
+      }
+
+      function toggleSound() {
+        state.soundOn = !state.soundOn;
+        soundBtn.setAttribute("aria-pressed", String(state.soundOn));
+        soundBtn.textContent = state.soundOn ? "Sonido: On" : "Sonido: Off";
+        if (state.soundOn) {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtor) {
+            if (!audioCtx) audioCtx = new AudioCtor();
+            if (audioCtx.state === "suspended") {
+              audioCtx.resume().catch(() => {});
+            }
+            startMusicLoop();
+            playBellTone(783.99, 0.04, 0.5);
+          }
+        } else {
+          stopMusicLoop();
+        }
+      }
+
+      // =========================================================================
+      // 8. MODE SWITCHING, CONTROLS & MAIN LOOP
+      // =========================================================================
+      function updateCaptionText(immediate = false) {
+        const list = CAPTIONS[state.mode];
+        const nextText = list[captionIdx % list.length];
+        if (immediate) {
+          filmCaptionEl.textContent = nextText;
+          filmCaptionEl.classList.remove("is-fading");
+          return;
+        }
+        filmCaptionEl.classList.add("is-fading");
+        window.setTimeout(() => {
+          filmCaptionEl.textContent = nextText;
+          filmCaptionEl.classList.remove("is-fading");
+        }, 420);
+      }
+
+      function setCameraMode(mode) {
+        if (mode !== "parallax" && mode !== "static") return;
+        state.mode = mode;
+
+        for (const btn of modeButtons) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.mode === mode));
+        }
+
+        hudModeLabel.textContent = mode === "parallax"
+          ? "Recorrido continuo · Parallax"
+          : "Postal nocturna · Fondo estático";
+
+        liveStatusEl.textContent = mode === "parallax"
+          ? "Modo cambiado a recorrido continuo"
+          : "Modo cambiado a fondo estático";
+
+        // Reset transient flight items for a clean cut
+        activeGifts.length = 0;
+        bursts.length = 0;
+        smokePuffs.length = 0;
+        stardust.length = 0;
+        state.worldOffset = 0;
+        state.throwTimer = 0;
+        state.sackBounce = 0;
+
+        if (mode === "parallax") {
+          state.rigX = 370;
+          state.rigY = 225;
+          state.rigAngle = 0;
+          state.rigScale = 1.0;
+          buildParallaxVillage();
+        } else {
+          state.passProgress = 0.03;
+          state.passPhase = "flying";
+          state.phaseTimer = 0;
+          state.rigX = -380 + state.passProgress * 1920;
+          state.rigY = 242;
+          state.rigScale = 0.92;
+          buildStaticVillage();
+        }
+
+        captionIdx = 0;
+        captionTimer = 0;
+        updateCaptionText(true);
+      }
+
+      function togglePlayPause() {
+        state.playing = !state.playing;
+        playPauseBtn.textContent = state.playing ? "Pausar" : "Reanudar";
+        playPauseBtn.setAttribute("aria-pressed", String(!state.playing));
+        if (state.playing) {
+          startMusicLoop();
+        } else {
+          stopMusicLoop();
+        }
+      }
+
+      function setSpeed(speed) {
+        state.speed = speed;
+        for (const btn of speedButtons) {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.speed) === speed));
+        }
+      }
+
+      function toggleCaptions() {
+        state.captionsOn = !state.captionsOn;
+        captionsBtn.setAttribute("aria-pressed", String(state.captionsOn));
+        stageEl.classList.toggle("hide-captions", !state.captionsOn);
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          stageEl.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        fullscreenBtn.textContent = document.fullscreenElement
+          ? "Salir de pantalla"
+          : "Pantalla completa";
+      });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setCameraMode(btn.dataset.mode));
+      });
+      speedButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setSpeed(Number(btn.dataset.speed)));
+      });
+      playPauseBtn.addEventListener("click", togglePlayPause);
+      soundBtn.addEventListener("click", toggleSound);
+      captionsBtn.addEventListener("click", toggleCaptions);
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === "m" || e.key === "M") {
+          setCameraMode(state.mode === "parallax" ? "static" : "parallax");
+        } else if (e.key === "s" || e.key === "S") {
+          toggleSound();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        }
+      });
+
+      // Simulation step
+      function stepSimulation(dt) {
+        state.simTime += dt;
+
+        // Captions cycle every 7.5s
+        captionTimer += dt;
+        if (captionTimer >= 7.5) {
+          captionTimer = 0;
+          captionIdx = (captionIdx + 1) % CAPTIONS[state.mode].length;
+          updateCaptionText(false);
+        }
+
+        // Shooting stars
+        nextShootingStarIn -= dt;
+        if (nextShootingStarIn <= 0) {
+          spawnShootingStar();
+          nextShootingStarIn = rand(4.2, 8.8);
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.life += dt;
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          if (st.life >= st.maxLife) shootingStars.splice(i, 1);
+        }
+
+        // Update snowfall
+        const windParallax = state.mode === "parallax" ? -38 : 0;
+        for (const f of backSnow) {
+          f.x += (f.vx + windParallax * 0.25) * dt;
+          f.y += f.vy * dt;
+          if (f.y > H + 6) { f.y = -6; f.x = rand(0, W); }
+          if (f.x < -8) f.x += W + 16;
+        }
+        for (const f of frontSnow) {
+          f.x += (f.vx + windParallax * 0.55) * dt;
+          f.y += f.vy * dt;
+          if (f.y > H + 8) { f.y = -8; f.x = rand(0, W); }
+          if (f.x < -10) f.x += W + 20;
+        }
+
+        // Update rig & world scroll
+        updateRigMotion(dt);
+
+        if (state.mode === "parallax") {
+          updateParallaxVillage();
+        }
+
+        // Stardust particles
+        emitStardust(dt);
+        for (let i = stardust.length - 1; i >= 0; i--) {
+          const p = stardust[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            stardust.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt + Math.sin(state.simTime * 5 + p.twinkle) * 9 * dt;
+        }
+
+        checkGiftLaunches();
+        updateGiftsAndBursts(dt);
+        updateSmoke(dt);
+      }
+
+      function renderScene() {
+        const t = state.simTime;
+
+        // Background canvas
+        drawSkyAndAurora(bgCtx, t);
+        drawStarsAndMoon(bgCtx, t);
+        drawMountainsAndForest(bgCtx);
+        drawSnowflakes(bgCtx, backSnow, t);
+        drawStardust(bgCtx, t);
+
+        // Foreground canvas
+        fgCtx.clearRect(0, 0, W, H);
+        drawBackSnowHill(fgCtx);
+        drawSmoke(fgCtx);
+        for (const p of props) {
+          drawProp(fgCtx, p, t);
+        }
+        for (const h of houses) {
+          drawHouse(fgCtx, h, t);
+        }
+        drawForegroundSnowDrift(fgCtx);
+        drawGiftsAndBursts(fgCtx);
+        drawSnowflakes(fgCtx, frontSnow, t);
+      }
+
+      let lastNow = performance.now();
+      function frame(now) {
+        const rawDt = Math.min((now - lastNow) / 1000, 0.05);
+        lastNow = now;
+
+        if (state.playing) {
+          stepSimulation(rawDt * state.speed);
+        }
+        renderScene();
+        requestAnimationFrame(frame);
+      }
+
+      // Initialize
+      buildReindeerRig();
+      initAtmosphere();
+      resizeCanvases();
+      window.addEventListener("resize", resizeCanvases);
+      setCameraMode("parallax");
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
